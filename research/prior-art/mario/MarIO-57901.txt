@@ -1,0 +1,405 @@
+-- #############################################################################
+-- This script has been significantly upgraded for modern AI training.
+--
+-- KEY IMPROVEMENTS (as of this version):
+-- 1. HYBRID FITNESS MODEL: Multi-objective goals for progress, exploration, and rewards.
+-- 2. GRANULAR VISION & VISUALIZATION: AI can see more detail, and so can you.
+-- 3. GENERALIST TRAINING: Cycles through multiple savestates for robust learning.
+-- 4. ONE-TIME PIPE REWARD: A non-exploitable incentive for a key mechanic.
+-- 5. ANTI-STAGNATION LOGIC: New penalties to punish unproductive behavior like
+--    jumping in place or letting the timer run out.
+-- #############################################################################
+
+-- #############################################################################
+-- ### INTUITIVE TUNABLES ######################################################
+-- #############################################################################
+TUNABLES = {
+	-----------------------------------------------------------------------------
+	--- Core Motivations (Rewards) ---
+	-----------------------------------------------------------------------------
+	REWARD_LEVEL_COMPLETE = 10000.0,
+	REWARD_POWERUP_GET = 5000.0,
+	REWARD_PROGRESS_PER_PIXEL = 1.5,
+	REWARD_ODOMETER_PER_PIXEL = 0.5,
+	REWARD_MAX_HEIGHT_PER_PIXEL = 1.0,
+	REWARD_COIN = 10.0,
+	REWARD_ENEMY_KILL_DIVISOR = 2.0,
+	REWARD_PIPE_ENTRY_ATTEMPT = 150.0,
+
+	-----------------------------------------------------------------------------
+	--- Core Punishments ---
+	-----------------------------------------------------------------------------
+	PENALTY_DEATH = -2500.0,
+	--- NEW: Anti-Stagnation Penalties ---
+	-- An ADDITIONAL penalty specifically for dying to a timeout. This is cumulative
+	-- with the standard PENALTY_DEATH.
+	PENALTY_TIMER_DEATH = -5000.0,
+	-- The penalty for failing to make meaningful progress in the allotted time.
+	PENALTY_STAGNATION = -3000.0,
+
+	-----------------------------------------------------------------------------
+	--- Behavioral Modifiers ---
+	-----------------------------------------------------------------------------
+	FITNESS_POWERUP_SEEK_MULTIPLIER = 5.0,
+
+	-----------------------------------------------------------------------------
+	--- NEAT Algorithm Mutations ---
+	-----------------------------------------------------------------------------
+	MUTATION_LINK_CHANCE = 2.5,
+	MUTATION_NODE_CHANCE = 0.75,
+	MUTATION_BIAS_CHANCE = 0.40,
+
+
+	-----------------------------------------------------------------------------
+	--- Gameplay & System ---
+	-----------------------------------------------------------------------------
+	LEVEL_FLAGPOLE_X_POSITION = 3328,
+	DEATH_GRACE_PERIOD_FRAMES = 90,
+
+	--- MODIFIED: Renamed old timeout, added new Stagnation rules ---
+	-- How many consecutive frames Mario can be completely "stuck" before the run ends.
+	-- This is a low-level check for being physically stuck.
+	STUCK_FRAME_TIMEOUT = 180,
+	-- The number of frames in a stagnation check cycle (600 frames ~ 10 seconds).
+	STAGNATION_TIMEOUT_FRAMES = 600,
+	-- The minimum horizontal distance (in pixels) the AI must travel during the
+	-- STAGNATION_TIMEOUT_FRAMES to be considered "productive". 16 is one block width.
+	STAGNATION_X_THRESHOLD = 16,
+
+	-----------------------------------------------------------------------------
+	--- Tile Memory IDs for Super Mario Bros. (NES) ---
+	-----------------------------------------------------------------------------
+	TILE_ID_PIPE_TOP_V = 0x30, TILE_ID_PIPE_TOP_H = 0x31,
+	TILE_ID_PIPE_SIDE_V1 = 0x32, TILE_ID_PIPE_SIDE_V2 = 0x33,
+	TILE_ID_QUESTION_BLOCK = 0x25, TILE_ID_BRICK = 0x24,
+	TILE_ID_USED_BLOCK = 0xC4, TILE_ID_COIN = 0xC0,
+	TILE_ID_PIRANHA = 0x27,
+}
+
+-- #############################################################################
+-- ### SETTINGS ################################################################
+-- #############################################################################
+LOAD_FROM_FILE = nil
+SHOW_NETWORK = true
+SHOW_MUTATION_RATES = true
+
+-- #############################################################################
+-- ### SCRIPT START (DO NOT EDIT BELOW) ########################################
+-- #############################################################################
+SAVE_LOAD_FILE = "generalist.state.pool"
+RECORD_LOAD_FILE = "generalist.rec"
+os.execute("mkdir backups")
+currentSavestateSlot = 0
+ButtonNames = { "right", "left", "A", "B", "up", "down", "right", "A", "B", "left", "A" }
+BoxRadius = 6
+InputSize = (BoxRadius*2+1)*(BoxRadius*2+1)
+Inputs = InputSize + 1 + 3 + 2 + 1 -- (Grid + Bias + 3 Feelers + 2 Targeting + 1 Pipe Sensor)
+Outputs = #ButtonNames
+Population = 300; DeltaDisjoint = 2.0; DeltaWeights = 0.4; DeltaThreshold = 1.0; StaleSpecies = 15;
+MutateConnectionsChance = 0.25; PerturbChance = 0.90; CrossoverChance = 0.75;
+StepSize = 0.1; DisableMutationChance = 0.4;
+EnableMutationChance = 0.2; MaxNodes = 1000000;
+SaveGenerationRecords = false; MaxPlayedRecords = 1024; SynchronizedPlayback = false; PauseAfterDeath = true;
+DrawRecordAsSprite = true; DrawRecordAsBox = false; DrawRecordTrail = false;
+RecordColors = { "red", "green", "blue", "cyan", "magenta", "yellow", "purple", "white", "orange" };
+RecordTrailFrameCount = 30; DissolveAnimationFrames = 15; PlayerCloseFadeDistance = 32; PlayerCloseMaxFade = 0.1; CrossFadeOnRestart = false;
+GenerationRecordsList = {}; PlayingRecordsList = {}; CurrentRecord = {}; ScriptQueueSchedule = {}; LastFrameScreenshot = nil; LastFrameScreenshotVisibility = 0;
+CheckboxOnSprite = nil; CheckboxOffSprite = nil; SettingsButtonSprite = nil; ReplayCharacterSprites = {}; ReplayCharacterSpriteCount = 160;
+ReplayCharacterFrameNames = { "idle", "walk1", "walk2", "walk3", "jump", "skid", "climb1", "climb2", "swim1", "swim2", "swim3", "swim4", "swim5", "swim6" };
+IsMousePressed = false; IsMouseReleased = false; IsMouseClicked = false; IsGUIVisible = true; IsSettingsOpened = false;
+GUIVisibility = 1.0; GUIOffset = 0; FocusedControlId = -1; CurrentControlId = 0; MouseX = 0; MouseY = 0;
+local STUCK_THRESHOLD = 0.1
+
+-- #############################################################################
+-- ### HELPER AND SCANNING FUNCTIONS ###########################################
+-- #############################################################################
+
+--- NEW: Function to read the in-game timer ---
+function readGameTimer()
+	local hundreds = memory.readbyte(0x07F8)
+	local tens = memory.readbyte(0x07F9)
+	local ones = memory.readbyte(0x07FA)
+	return (hundreds * 100) + (tens * 10) + ones
+end
+
+function isMarioAirborne() local playerState = memory.readbyte(0x000E); return playerState == 0x03 or playerState == 0x04 or playerState == 0x05; end
+function scanForPowerups() for slot=0,4 do local sprite_id = memory.readbyte(0x00F5 + slot); if sprite_id == 0x27 or sprite_id == 0x28 then if memory.readbyte(0x00E4 + slot) > 0 then local powerupX = memory.readbyte(0x006E + slot)*0x100 + memory.readbyte(0x0087 + slot); local powerupY = memory.readbyte(0x00CF + slot); return {x = powerupX, y = powerupY}; end; end; end; return nil; end
+function updateMultiObjectiveRewards() local genome = getCurrentGenome(); local currentCoinCount = memory.readbyte(0x0DBE); if currentCoinCount > genome.previousCoinCount then genome.bonusFitness = genome.bonusFitness + (TUNABLES.REWARD_COIN * (currentCoinCount - genome.previousCoinCount)); end; genome.previousCoinCount = currentCoinCount; local score1 = memory.readbyte(0x0DAE); local score2 = memory.readbyte(0x0DAF); local score3 = memory.readbyte(0x0DB0); local currentScore = (score3 % 16) * 100000 + math.floor(score3 / 16) * 10000 + (score2 % 16) * 1000 + math.floor(score2 / 16) * 100 + (score1 % 16) * 10 + math.floor(score1 / 16); if currentScore > genome.previousScore then local scoreDelta = currentScore - genome.previousScore; if scoreDelta >= 100 then genome.bonusFitness = genome.bonusFitness + (scoreDelta / TUNABLES.REWARD_ENEMY_KILL_DIVISOR); end; end; genome.previousScore = currentScore; local currentMarioState = memory.readbyte(0x000E); if currentMarioState > genome.previousMarioState then genome.bonusFitness = genome.bonusFitness + TUNABLES.REWARD_POWERUP_GET; end; genome.previousMarioState = currentMarioState; if marioX > TUNABLES.LEVEL_FLAGPOLE_X_POSITION and not genome.levelCompleted then genome.bonusFitness = genome.bonusFitness + TUNABLES.REWARD_LEVEL_COMPLETE; genome.levelCompleted = true; end; end
+function loadGUISprites() CheckboxOnSprite = loadSprite("checkbox_on"); CheckboxOffSprite = loadSprite("checkbox_off"); SettingsButtonSprite = loadSprite("settings_button"); end
+function loadCharacterSprites() for c = 1, ReplayCharacterSpriteCount do for i, name in pairs(ReplayCharacterFrameNames) do loadCharacterSprite(i, false, c); loadCharacterSprite(i, true, c); end; end; end
+function getCharacterSprite(animFrame, mirrored, character) local index = getCharacterSpriteIndex(animFrame, mirrored, character); return ReplayCharacterSprites[index]; end
+function getCharacterSpriteName(animFrame, mirrored, character) local side = "_r_"; if mirrored then side = "_l_"; end; return ReplayCharacterFrameNames[animFrame] .. side.. character; end
+function getCharacterSpriteIndex(animFrame, mirrored, character) return getCharacterSpriteName(animFrame, mirrored, character); end
+function loadCharacterSprite(animFrame, mirrored, character) local name = getCharacterSpriteName(animFrame, mirrored, character); local index = getCharacterSpriteIndex(animFrame, mirrored, character); ReplayCharacterSprites[index] = loadSprite(name); end
+function loadSprite(name) local f = io.open("sprites/" .. name .. ".gd", "rb"); local img = f:read("*all"); f:close(); return img; end
+function getLevelLayout() return memory.readbyte(0x00e7); end
+function isPlayerLoaded() return memory.readbyte(0x06C9) == 0xff and memory.readbyte(0x0490) ~= 0x00; end
+function readCharacterAnimationDirection() return memory.readbyte(0x0033) == 2; end
+function readCharacterAnimationSprite() local anim = memory.readbyte(0x06d5); local swimLegs = 0; if AND(memory.readbyte(0x0009), 0x04) == 0x04 then swimLegs = 1; end; if anim == 0x68 or anim == 0x00 then return 2; end; if anim == 0x70 or anim == 0x10 then return 3; end; if anim == 0x60 or anim == 0x08 then return 4; end; if anim == 0x80 or anim == 0x20 then return 5; end; if anim == 0x78 or anim == 0x18 then return 6; end; if anim == 0xa0 or anim == 0x40 then return 7; end; if anim == 0xa8 or anim == 0x48 then return 8; end; if anim == 0x88 or anim == 0x28 then return 9 + swimLegs; end; if anim == 0x90 or anim == 0x30 then return 11 + swimLegs; end; if anim == 0x98 or anim == 0x38 then return 13 + swimLegs; end; return 1; end
+function newFrame(xPosition, yPosition, animation, direction, level, isVisible) local frame = {}; frame.x = xPosition; frame.y = yPosition; frame.animation = animation; frame.direction = direction; frame.level = level; frame.isVisible = isVisible; return frame; end
+function newRecording() local recording = {}; recording.generation = 0; recording.species = 0; recording.genome = 0; recording.fitness = 0; recording.hash = 0; recording.frames = {}; recording.skin = getRecordSkin(); recording.color = getRecordColor(); return recording; end
+function getRecordSkin() return math.random(1, ReplayCharacterSpriteCount); end
+function getRecordColor() return RecordColors[math.random(1, #RecordColors)]; end
+function recordCurrentFrame(record) record.frames[#record.frames + 1] = newFrame(marioX, marioY, readCharacterAnimationSprite(), readCharacterAnimationDirection(), getLevelLayout(), isPlayerLoaded()); record.hash = record.hash + marioX * marioY; end
+function saveGenerationRecord(record, generation, species, genome, fitness) record.generation = generation; record.species = species; record.genome = genome; record.fitness = fitness; for i, record in pairs(GenerationRecordsList) do if isRecordsSame(record, CurrentRecord) then return; end; end; table.insert(GenerationRecordsList, record); emu.print("New unique record #" .. record.hash .. " added to generation record list, " .. #GenerationRecordsList .. " total"); end
+function clearGenerationRecords() GenerationRecordsList = {}; collectgarbage(); end
+function addRecordToPlayback(record) for i, playback in ipairs(PlayingRecordsList) do if isRecordsSame(playback.record, record) then return; end; end; local playback = {}; playback.record = record; playback.currentFrame = 1; playback.totalFrames = #record.frames; playback.frameSprites = {}; for i, frame in ipairs(record.frames) do table.insert(playback.frameSprites, getCharacterSprite(frame.animation, frame.direction, record.skin)); end; table.insert(PlayingRecordsList, playback); if #PlayingRecordsList > MaxPlayedRecords then table.remove(PlayingRecordsList, 1); end; end
+function resetPlaybackFrames() for i, playback in ipairs(PlayingRecordsList) do playback.currentFrame = 1; end; end
+function updatePlaybackFrame(currentFrame) for i, playback in ipairs(PlayingRecordsList) do if SynchronizedPlayback then playback.currentFrame = currentFrame; else local respawnDelay = DissolveAnimationFrames; if DrawRecordTrail then respawnDelay = math.max(DissolveAnimationFrames, RecordTrailFrameCount); end; playback.currentFrame = playback.currentFrame + 1; if playback.totalFrames + respawnDelay < playback.currentFrame then playback.currentFrame = 1; end; end; end; end
+function clearPlayingRecords() PlayingRecordsList = {}; end
+function updateGUIInput() local i = input.get(); local pressed = i.click == 1; IsMouseClicked = pressed and pressed ~= IsMousePressed; IsMouseReleased = not pressed and pressed ~= IsMousePressed; IsMousePressed = pressed; MouseX = i.xmouse; MouseY = i.ymouse; if IsMouseReleased then FocusedControlId = -1; end; CurrentControlId = 0; end
+function drawGUI() if SHOW_NETWORK then gui.opacity(1); displayGenome(getCurrentGenome()); end; updateGUIParams(); updateGUIInput(); if GUIVisibility > 0 then gui.opacity(0.3 * GUIVisibility); gui.box(-1, 211 + GUIOffset, 256, 256, "black", "clear"); gui.opacity(GUIVisibility); drawShadedText(8, 215 + GUIOffset, "Gen: " .. pool.generation .. " Species: " .. pool.currentSpecies .. " Genome: " .. pool.currentGenome .. " (" .. getGenerationPercentage() .. "%)"); local fitness = getTotalFitness(); drawShadedText(8, 223 + GUIOffset, "Fitness: " .. formatFitness(fitness, false) .. " / " .. formatFitness(pool.maxFitness, true)); drawShadedText(49, 223 + GUIOffset, getNumberSign(fitness)); drawShadedText(136, 223 + GUIOffset, "Records: " .. math.min(#PlayingRecordsList, MaxPlayedRecords)); gui.image(232, 214 + GUIOffset, SettingsButtonSprite); if IsGUIVisible and checkButton(232, 214 + GUIOffset, 16, 16) then IsSettingsOpened = not IsSettingsOpened; end; if GUIOffset < -0.1 then local bottomOffset = 232 + GUIOffset; gui.opacity(GUIVisibility * 0.3); gui.box(0, bottomOffset, 255, bottomOffset - GUIOffset - 1, "black", "clear"); gui.opacity(GUIVisibility); drawShadedText(8, 4 + bottomOffset, "Record display options", "red"); gui.line(8, 12 + bottomOffset, 112, 12 + bottomOffset, "red"); DrawRecordAsSprite = drawCheckbox(8, 16 + bottomOffset, 64, DrawRecordAsSprite, "Draw sprite"); DrawRecordAsBox = drawCheckbox(96, 16 + bottomOffset, 64, DrawRecordAsBox, "Draw box"); DrawRecordTrail = drawCheckbox(184, 16 + bottomOffset , 64, DrawRecordTrail, "Draw trail"); drawShadedText(8, 26 + bottomOffset, "Trail length: "); RecordTrailFrameCount = drawSlider(96, 26 + bottomOffset, 150, RecordTrailFrameCount, 0, 120, "frames"); drawShadedText(8, 36 + bottomOffset, "Death fade: "); DissolveAnimationFrames = drawSlider(96, 36 + bottomOffset, 150, DissolveAnimationFrames, 0, 60, "frames"); drawShadedText(8, 46 + bottomOffset, "Fade distance: "); PlayerCloseFadeDistance = drawSlider(96, 46 + bottomOffset, 150, PlayerCloseFadeDistance, 0, 120, "pixels"); drawShadedText(8, 58 + bottomOffset, "Record playback options", "red"); gui.line(8, 66 + bottomOffset, 120, 66 + bottomOffset, "red"); SynchronizedPlayback = drawCheckbox(8, 70 + bottomOffset, 64, SynchronizedPlayback, "Synchronous"); drawShadedText(8, 80 + bottomOffset, "Maximum: "); MaxPlayedRecords = drawSlider(52, 80 + bottomOffset, 194, MaxPlayedRecords, 0, 2048, "records"); drawShadedText(8, 92 + bottomOffset, "Misc", "red"); gui.line(8, 100 + bottomOffset, 27, 100 + bottomOffset, "red"); SaveGenerationRecords = drawCheckbox(8, 104 + bottomOffset, 96, SaveGenerationRecords, "Save records"); PauseAfterDeath = drawCheckbox(8, 112 + bottomOffset, 96, PauseAfterDeath, "Pause after death"); CrossFadeOnRestart = drawCheckbox(8, 120 + bottomOffset, 96, CrossFadeOnRestart, "Cross fade on restart"); if drawButton(170, 120 + bottomOffset, 40, "Play Top", { 0, 255, 0, 128 }) then IsSettingsOpened = false; schedule(playTop); end; if drawButton(212, 120 + bottomOffset, 34, "Restart", { 255, 0, 0, 128 }) then IsSettingsOpened = false; schedule(restart); end; end; end; if checkButton(0, 212 + GUIOffset, 256, 256) and not IsSettingsOpened then IsGUIVisible = not IsGUIVisible; end; if checkButton(0, 26, 256, 76) then SHOW_NETWORK = not SHOW_NETWORK; end; if checkButton(0, 103, 256, 128) then SHOW_MUTATION_RATES = not SHOW_MUTATION_RATES; end; end
+function drawButton(x, y, w, text, color) gui.box(x, y, x + w, y + 8, color, color); gui.text(x + 1, y + 1, text, "white", "clear"); if IsGUIVisible then return checkButton(x, y, w, 8); end; return false; end
+function drawSlider(x, y, w, value, minValue, maxValue, text) if not text then text = "" end; gui.box(x, y, x + w, y + 8, { 0, 0, 0, 128 }, "white"); local offset = 1 + ((value - minValue) / (maxValue - minValue)) * (w - 2); local t = 0; if checkButton(x, y, w, 8, true) then t = (MouseX - x - 1) / (w - 2); if t < 0 then t = 0 end; if t > 1 then t = 1 end; value = math.floor(minValue + (maxValue - minValue) * t); end; gui.text(x + 4, y + 1, value .. " " .. text, "#4CFF00aa", "clear"); if offset < 1 then offset = 1 end; if offset > w - 1 then offset = w - 1 end; gui.line(x + offset, y + 1, x + offset, y + 7, "#4CFF00"); return value; end
+function drawCheckbox(x, y, w, isChecked, text) if checkButton(x, y, w, 7) then isChecked = not isChecked; end; if isChecked then gui.image(x, y, CheckboxOnSprite); else gui.image(x, y, CheckboxOffSprite); end; drawShadedText(x + 10, y, text); return isChecked; end
+function drawShadedText(x, y, text, color) if not color then color = white end; gui.text(x + 1, y + 1, text, { 0, 0, 0, 128 }, "clear"); gui.text(x, y, text, color, "clear"); end
+function checkButton(x, y, w, h, continous) local isClicked = IsMouseClicked; CurrentControlId = CurrentControlId + 1; if continous then if FocusedControlId == CurrentControlId then return true; end; end; if isClicked and MouseX >= x and MouseX < x + w and MouseY >= y and MouseY < y + h then IsMouseClicked = false; FocusedControlId = CurrentControlId; return true; end; return false; end
+function updateGUIParams() if IsGUIVisible then if GUIVisibility < 1 then GUIVisibility = GUIVisibility + 0.05; end; else if GUIVisibility > 0 then GUIVisibility = GUIVisibility - 0.05; end; end; local targetOffset = 0; if IsSettingsOpened then targetOffset = -133; end; GUIOffset = GUIOffset + (targetOffset - GUIOffset) * 0.15; end
+function startScreenCrossFade() LastFrameScreenshot = gui.gdscreenshot(); LastFrameScreenshotVisibility = 1; end
+function updateScreenCrossFade() if LastFrameScreenshotVisibility > 0 then LastFrameScreenshotVisibility = LastFrameScreenshotVisibility - 0.05; if LastFrameScreenshotVisibility < 0 then LastFrameScreenshotVisibility = 0; end; end; end
+function formatFitness(fitness, appendSign) local sign = "+"; if appendSign then sign = getNumberSign(fitness); else sign = " "; end; return sign .. string.format("%04d", math.abs(math.floor(fitness))); end
+function getNumberSign(number) if number < 0 then return "-"; else return "+"; end; end
+function forEachPlayingRecord(func) local xScreenOffset = marioX - screenX; local yScreenOffset = 0; for i, playback in ipairs(PlayingRecordsList) do if i > MaxPlayedRecords then return; end; local currentFrame = playback.currentFrame; local lastFrame = currentFrame; local firstFrame = currentFrame - RecordTrailFrameCount; local frameCount = playback.totalFrames; if lastFrame > frameCount then lastFrame = frameCount; end; func(playback, lastFrame, currentFrame, xScreenOffset, yScreenOffset); end; end
+function calculateProximityOpacity(frameData) local opacityScale = 1; if PlayerCloseFadeDistance > 0 then opacityScale = getProximity(frameData.x, frameData.y, marioX, marioY) / PlayerCloseFadeDistance; if opacityScale > 1 then opacityScale = 1; end; if opacityScale < PlayerCloseMaxFade then opacityScale = PlayerCloseMaxFade; end; end; return opacityScale; end
+function drawRecordTrail(playback, lastFrame, currentFrame, xScreenOffset, yScreenOffset) local record = playback.record; local firstFrame = currentFrame - RecordTrailFrameCount; if firstFrame > lastFrame then firstFrame = lastFrame; end; if firstFrame < 1 then firstFrame = 1; end; local currentLayout = getLevelLayout(); local prevXPosition; local prevYPosition; for frame = firstFrame, lastFrame do local frameData = record.frames[frame]; if frameData.level == currentLayout and frameData.isVisible then local xPosition = frameData.x - xScreenOffset + 8; local yPosition = frameData.y - yScreenOffset + 24; if prevXPosition and (xPosition ~= prevXPosition or yPosition ~= prevYPosition) and isInScreenBounds(xPosition, yPosition, 4) then local proximityScale = calculateProximityOpacity(frameData); local colorScale = (frame - firstFrame + 1) / RecordTrailFrameCount; gui.opacity(colorScale * proximityScale); gui.line(prevXPosition, prevYPosition, xPosition, yPosition, record.color, false); end; prevXPosition = xPosition; prevYPosition = yPosition; else prevXPosition = nil; prevYPosition = nil; end; end; end
+function drawRecordBox(playback, lastFrame, currentFrame, xScreenOffset, yScreenOffset) local record = playback.record; local frameData = record.frames[lastFrame]; local currentLayout = getLevelLayout(); if not frameData.isVisible or frameData.level ~= currentLayout then return; end; local xPosition = frameData.x - xScreenOffset + 8; local yPosition = frameData.y - yScreenOffset + 24; local frameCount = playback.totalFrames; if isInScreenBounds(xPosition, yPosition, 12) and (frameCount + DissolveAnimationFrames) > currentFrame then local size = 1; local proximityScale = calculateProximityOpacity(frameData); if frameCount > currentFrame then gui.opacity(proximityScale); else local t = (currentFrame - frameCount) / DissolveAnimationFrames; gui.opacity((1 - t) * proximityScale); size = 1 + 10 * t; end; gui.box(xPosition - size, yPosition - size, xPosition + size, yPosition + size, record.color, { 0, 0, 0, 128 }); end; end
+function drawRecordCharacter(playback, lastFrame, currentFrame, xScreenOffset, yScreenOffset) local record = playback.record; local frameData = record.frames[lastFrame]; local currentLayout = getLevelLayout(); if not frameData.isVisible or frameData.level ~= currentLayout then return; end; local xPosition = frameData.x - xScreenOffset - 4; local yPosition = frameData.y - yScreenOffset + 9; local animImage = playback.frameSprites[lastFrame]; local frameCount = playback.totalFrames; local proximityScale = calculateProximityOpacity(frameData); if isInScreenBounds(xPosition, yPosition, 24) and (frameCount + DissolveAnimationFrames) > currentFrame and animImage then if frameCount > currentFrame then gui.opacity(proximityScale); else local t = (currentFrame - frameCount) / DissolveAnimationFrames; gui.opacity((1 - t) * proximityScale); end; gui.image(xPosition, yPosition, animImage); end; end
+function drawPlayingRecords() if not isPlayerLoaded() then return; end; if DrawRecordTrail then forEachPlayingRecord(drawRecordTrail); end; if DrawRecordAsSprite then forEachPlayingRecord(drawRecordCharacter); end; if DrawRecordAsBox then forEachPlayingRecord(drawRecordBox); end; end
+function drawScreenCrossFade() if LastFrameScreenshot and LastFrameScreenshotVisibility ~= 0 then gui.opacity(LastFrameScreenshotVisibility); gui.image(0, 0, LastFrameScreenshot); drawShadedText(108, 108, "RESTARTING..."); end; end
+function writeRecordsBackupFile() writeRecordsFile("backups/backup." .. pool.generation .. "." .. RECORD_LOAD_FILE, GenerationRecordsList); end
+function writeGenerationBackupFile() writeFile("backups/backup." .. pool.generation .. "." .. SAVE_LOAD_FILE); end
+function writeRecordsFile(filename, recordList) local file = io.open(filename, "w"); file:write("2\n"); file:write(#recordList .. "\n"); for i, record in ipairs(recordList) do local r, g, b, a = gui.parsecolor(record.color); file:write("--- record [" .. i .. "] ---\n"); file:write(record.hash .. "\n"); file:write(record.fitness .. "\n"); file:write(#record.frames .. "\n"); file:write(record.generation .. "\n"); file:write(record.species .. "\n"); file:write(record.genome .. "\n"); file:write(record.skin .. "\n"); file:write(r .. ", " .. g .. ", " .. b .. ", " .. a .. "\n"); for j, frame in ipairs(record.frames) do local anim = -1; if frame.isVisible then anim = frame.animation; if frame.direction then anim = anim + 0x20; end; end; file:write(frame.x .. " " .. frame.y .. " " .. anim .. " " .. frame.level .. "\n"); end; end; file:close(); end
+function schedule(func) table.insert(ScriptQueueSchedule, func); end
+function getProximity(x1, y1, x2, y2) return math.max(math.abs(x1 - x2), math.abs(y1 - y2)); end
+function isInScreenBounds(x, y, radius) return x > -radius and x < 256 + radius and y > -radius and y < 256 + radius; end
+function isRecordsSame(record1, record2) return record1.hash == record2.hash and record1.fitness == record2.fitness and #record1.frames == #record2.frames; end
+function runScheduledFunctions() if #ScriptQueueSchedule ~= 0 then for i, f in ipairs(ScriptQueueSchedule) do f(); end; ScriptQueueSchedule = {}; end; end
+function toRGBA(ARGB) return bit.lshift(ARGB, 8) + bit.rshift(ARGB, 24); end
+
+-- #############################################################################
+-- ### CORE GAME LOGIC (MODIFIED) ##############################################
+-- #############################################################################
+function isDead() local playerState = memory.readbyte(0x000E); return playerState == 0x0B or playerState == 0x06 or memory.readbyte(0x00B5) > 1; end
+function getPositions() marioX = memory.readbyte(0x6D) * 0x100 + memory.readbyte(0x86); marioY = memory.readbyte(0x03B8) + (memory.readbyte(0xB5) - 1) * 0xFF; screenX = memory.readbyte(0x03AD); end
+function getTile(dx, dy)
+	local x = marioX + dx + 8; local y = marioY + dy; local page = math.floor(x/256)%2
+	local subx = math.floor((x%256)/16); local suby = math.floor((y - 32)/16)
+	local addr = 0x500 + page*13*16+suby*16+subx
+	if suby >= 13 or suby < 0 then return 0 end
+	local tile_id = memory.readbyte(addr)
+	if tile_id == TUNABLES.TILE_ID_QUESTION_BLOCK then return 0.75
+	elseif tile_id == TUNABLES.TILE_ID_BRICK then return 0.5
+    elseif tile_id == TUNABLES.TILE_ID_PIPE_TOP_V then return 0.9
+    elseif tile_id == TUNABLES.TILE_ID_PIPE_TOP_H then return 0.9
+    elseif tile_id == TUNABLES.TILE_ID_PIPE_SIDE_V1 or tile_id == TUNABLES.TILE_ID_PIPE_SIDE_V2 then return 0.85
+    elseif tile_id == TUNABLES.TILE_ID_USED_BLOCK then return 0.25
+    elseif tile_id == TUNABLES.TILE_ID_COIN then return 0.6
+    elseif tile_id == TUNABLES.TILE_ID_PIRANHA then return -0.5
+	elseif tile_id ~= 0 then return 1.0
+	else return 0 end
+end
+function getSprites() local sprites = {}; for slot=0,4 do local enemy = memory.readbyte(0xF+slot); if enemy ~= 0 then local ex = memory.readbyte(0x6E + slot)*0x100 + memory.readbyte(0x87+slot); local ey = memory.readbyte(0xCF + slot)+24; sprites[#sprites+1] = {["x"]=ex,["y"]=ey}; end; end; return sprites; end
+function getInputs()
+	getPositions(); local sprites = getSprites(); local inputs = {}
+	for dy=-BoxRadius*16,BoxRadius*16,16 do for dx=-BoxRadius*16,BoxRadius*16,16 do
+		inputs[#inputs+1] = 0; local tile = getTile(dx, dy)
+		if tile > 0 and marioY+dy + 16 < 0x1B0 then inputs[#inputs] = tile; end
+		for i = 1,#sprites do if math.abs(sprites[i]["x"] - (marioX+dx)) <= 8 and math.abs(sprites[i]["y"] - (marioY+dy + 16)) <= 8 then inputs[#inputs] = -1; end; end
+	end; end
+	inputs[#inputs+1] = getTile(16, 0)
+	if getTile(16, 16) > 0 then inputs[#inputs+1] = 1 else inputs[#inputs+1] = -1 end
+	if getTile(16, 16) > 0 and getTile(32, 16) == 0 then inputs[#inputs+1] = 1 else inputs[#inputs+1] = 0 end
+	local powerupTarget = scanForPowerups(); local deltaX, deltaY = 0, 0
+	if powerupTarget then deltaX = (powerupTarget.x - marioX) / 256.0; deltaY = (powerupTarget.y - marioY) / 240.0; end
+	inputs[#inputs+1] = deltaX; inputs[#inputs+1] = deltaY
+    local tile_under_mario_addr = 0x500 + math.floor((marioX+8)/256)%2*13*16 + math.floor((marioY+16-32)/16)*16 + math.floor(((marioX+8)%256)/16)
+    local tile_id_under = memory.readbyte(tile_under_mario_addr)
+    if tile_id_under == TUNABLES.TILE_ID_PIPE_TOP_V or tile_id_under == TUNABLES.TILE_ID_PIPE_TOP_H then inputs[#inputs+1] = 1.0; else inputs[#inputs+1] = 0.0; end
+	return inputs
+end
+
+-- NEAT Algorithm functions
+function sigmoid(x) return 2/(1+math.exp(-4.9*x))-1; end
+function newInnovation() pool.innovation = pool.innovation + 1; return pool.innovation; end
+function newPool() local pool = {}; pool.species = {}; pool.generation = 0; pool.innovation = Outputs; pool.currentSpecies = 1; pool.currentGenome = 1; pool.currentFrame = 1; pool.maxFitness = 0; return pool; end
+function newSpecies() local species = {}; species.topFitness = 0; species.staleness = 0; species.genomes = {}; species.averageFitness = 0; return species; end
+function newGenome() local genome = {}; genome.genes = {}; genome.fitness = 0; genome.adjustedFitness = 0; genome.network = {}; genome.maxneuron = 0; genome.globalRank = 0; genome.mutationRates = {}; genome.mutationRates["connections"] = MutateConnectionsChance; genome.mutationRates["link"] = TUNABLES.MUTATION_LINK_CHANCE; genome.mutationRates["bias"] = TUNABLES.MUTATION_BIAS_CHANCE; genome.mutationRates["node"] = TUNABLES.MUTATION_NODE_CHANCE; genome.mutationRates["enable"] = EnableMutationChance; genome.mutationRates["disable"] = DisableMutationChance; genome.mutationRates["step"] = StepSize; genome.bonusFitness = 0; return genome; end
+function copyGenome(genome) local genome2 = newGenome(); for g=1,#genome.genes do table.insert(genome2.genes, copyGene(genome.genes[g])); end; genome2.maxneuron = genome.maxneuron; for mutation,rate in pairs(genome.mutationRates) do genome2.mutationRates[mutation] = rate; end; return genome2; end
+function basicGenome() local genome = newGenome(); genome.maxneuron = Inputs; mutate(genome); return genome; end
+function newGene() local gene = {}; gene.into = 0; gene.out = 0; gene.weight = 0.0; gene.enabled = true; gene.innovation = 0; return gene; end
+function copyGene(gene) local gene2 = newGene(); gene2.into = gene.into; gene2.out = gene.out; gene2.weight = gene.weight; gene2.enabled = gene.enabled; gene2.innovation = gene.innovation; return gene2; end
+function newNeuron() local neuron = {}; neuron.incoming = {}; neuron.value = 0.0; return neuron; end
+function generateNetwork(genome) local network = {}; network.neurons = {}; for i=1,Inputs do network.neurons[i] = newNeuron(); end; for o=1,Outputs do network.neurons[MaxNodes+o] = newNeuron(); end; table.sort(genome.genes, function (a,b) return (a.out < b.out); end); for i=1,#genome.genes do local gene = genome.genes[i]; if gene.enabled then if network.neurons[gene.out] == nil then network.neurons[gene.out] = newNeuron(); end; local neuron = network.neurons[gene.out]; table.insert(neuron.incoming, gene); if network.neurons[gene.into] == nil then network.neurons[gene.into] = newNeuron(); end; end; end; genome.network = network; end
+function evaluateNetwork(network, inputs) table.insert(inputs, 1); if #inputs ~= Inputs then emu.print("Incorrect number of neural network inputs."); return {}; end; for i=1,Inputs do network.neurons[i].value = inputs[i]; end; for _,neuron in pairs(network.neurons) do local sum = 0; for j = 1,#neuron.incoming do local incoming = neuron.incoming[j]; local other = network.neurons[incoming.into]; sum = sum + incoming.weight * other.value; end; if #neuron.incoming > 0 then neuron.value = sigmoid(sum); end; end; local outputs = {}; for o=1,Outputs do local button = ButtonNames[o]; if network.neurons[MaxNodes+o].value > 0 then outputs[button] = true; else outputs[button] = false; end; end; return outputs; end
+function crossover(g1, g2) if g2.fitness > g1.fitness then tempg = g1; g1 = g2; g2 = tempg; end; local child = newGenome(); local innovations2 = {}; for i=1,#g2.genes do local gene = g2.genes[i]; innovations2[gene.innovation] = gene; end; for i=1,#g1.genes do local gene1 = g1.genes[i]; local gene2 = innovations2[gene1.innovation]; if gene2 ~= nil and math.random(2) == 1 and gene2.enabled then table.insert(child.genes, copyGene(gene2)); else table.insert(child.genes, copyGene(gene1)); end; end; child.maxneuron = math.max(g1.maxneuron,g2.maxneuron); for mutation,rate in pairs(g1.mutationRates) do child.mutationRates[mutation] = rate; end; return child; end
+function randomNeuron(genes, nonInput) local neurons = {}; if not nonInput then for i=1,Inputs do neurons[i] = true; end; end; for o=1,Outputs do neurons[MaxNodes+o] = true; end; for i=1,#genes do if (not nonInput) or genes[i].into > Inputs then neurons[genes[i].into] = true; end; if (not nonInput) or genes[i].out > Inputs then neurons[genes[i].out] = true; end; end; local count = 0; for _,_ in pairs(neurons) do count = count + 1; end; local n = math.random(1, count); for k,v in pairs(neurons) do n = n-1; if n == 0 then return k; end; end; return 0; end
+function containsLink(genes, link) for i=1,#genes do local gene = genes[i]; if gene.into == link.into and gene.out == link.out then return true; end; end; end
+function pointMutate(genome) local step = genome.mutationRates["step"]; for i=1,#genome.genes do local gene = genome.genes[i]; if math.random() < PerturbChance then gene.weight = gene.weight + math.random() * step*2 - step; else gene.weight = math.random()*4-2; end; end; end
+function linkMutate(genome, forceBias) local neuron1 = randomNeuron(genome.genes, false); local neuron2 = randomNeuron(genome.genes, true); local newLink = newGene(); if neuron1 <= Inputs and neuron2 <= Inputs then return; end; if neuron2 <= Inputs then local temp = neuron1; neuron1 = neuron2; neuron2 = temp; end; newLink.into = neuron1; newLink.out = neuron2; if forceBias then newLink.into = Inputs; end; if containsLink(genome.genes, newLink) then return; end; newLink.innovation = newInnovation(); newLink.weight = math.random()*4-2; table.insert(genome.genes, newLink); end
+function nodeMutate(genome) if #genome.genes == 0 then return; end; genome.maxneuron = genome.maxneuron + 1; local gene = genome.genes[math.random(1,#genome.genes)]; if not gene.enabled then return; end; gene.enabled = false; local gene1 = copyGene(gene); gene1.out = genome.maxneuron; gene1.weight = 1.0; gene1.innovation = newInnovation(); gene1.enabled = true; table.insert(genome.genes, gene1); local gene2 = copyGene(gene); gene2.into = genome.maxneuron; gene2.innovation = newInnovation(); gene2.enabled = true; table.insert(genome.genes, gene2); end
+function enableDisableMutate(genome, enable) local candidates = {}; for _,gene in pairs(genome.genes) do if gene.enabled == not enable then table.insert(candidates, gene); end; end; if #candidates == 0 then return; end; local gene = candidates[math.random(1,#candidates)]; gene.enabled = not gene.enabled; end
+function mutate(genome) for mutation,rate in pairs(genome.mutationRates) do if math.random(1,2) == 1 then genome.mutationRates[mutation] = 0.95*rate; else genome.mutationRates[mutation] = 1.05263*rate; end; end; if math.random() < genome.mutationRates["connections"] then pointMutate(genome); end; local p = genome.mutationRates["link"]; while p > 0 do if math.random() < p then linkMutate(genome, false); end; p = p - 1; end; p = genome.mutationRates["bias"]; while p > 0 do if math.random() < p then linkMutate(genome, true); end; p = p - 1; end; p = genome.mutationRates["node"]; while p > 0 do if math.random() < p then nodeMutate(genome); end; p = p - 1; end; p = genome.mutationRates["enable"]; while p > 0 do if math.random() < p then enableDisableMutate(genome, true); end; p = p - 1; end; p = genome.mutationRates["disable"]; while p > 0 do if math.random() < p then enableDisableMutate(genome, false); end; p = p - 1; end; end
+function disjoint(genes1, genes2) local i1 = {}; for i = 1,#genes1 do local gene = genes1[i]; i1[gene.innovation] = true; end; local i2 = {}; for i = 1,#genes2 do local gene = genes2[i]; i2[gene.innovation] = true; end; local disjointGenes = 0; for i = 1,#genes1 do local gene = genes1[i]; if not i2[gene.innovation] then disjointGenes = disjointGenes+1; end; end; for i = 1,#genes2 do local gene = genes2[i]; if not i1[gene.innovation] then disjointGenes = disjointGenes+1; end; end; local n = math.max(#genes1, #genes2); if n == 0 then return 0 end; return disjointGenes / n; end
+function weights(genes1, genes2) local i2 = {}; for i = 1,#genes2 do local gene = genes2[i]; i2[gene.innovation] = gene; end; local sum = 0; local coincident = 0; for i = 1,#genes1 do local gene = genes1[i]; if i2[gene.innovation] ~= nil then local gene2 = i2[gene.innovation]; sum = sum + math.abs(gene.weight - gene2.weight); coincident = coincident + 1; end; end; if coincident == 0 then return 0 end; return sum / coincident; end
+function sameSpecies(genome1, genome2) local dd = DeltaDisjoint*disjoint(genome1.genes, genome2.genes); local dw = DeltaWeights*weights(genome1.genes, genome2.genes); return dd + dw < DeltaThreshold; end
+function rankGlobally() local global = {}; for s = 1,#pool.species do local species = pool.species[s]; for g = 1,#species.genomes do table.insert(global, species.genomes[g]); end; end; table.sort(global, function (a,b) return (a.fitness < b.fitness); end); for g=1,#global do global[g].globalRank = g; end; end
+function calculateAverageFitness(species) local total = 0; for g=1,#species.genomes do local genome = species.genomes[g]; total = total + genome.globalRank; end; if #species.genomes == 0 then species.averageFitness = 0; return; end; species.averageFitness = total / #species.genomes; end
+function totalAverageFitness() local total = 0; for s = 1,#pool.species do local species = pool.species[s]; total = total + species.averageFitness; end; return total; end
+function cullSpecies(cutToOne) for s = 1,#pool.species do local species = pool.species[s]; table.sort(species.genomes, function (a,b) return (a.fitness > b.fitness); end); local remaining = math.ceil(#species.genomes/2); if cutToOne then remaining = 1; end; while #species.genomes > remaining do table.remove(species.genomes); end; end; end
+function breedChild(species) local child = {}; if math.random() < CrossoverChance then g1 = species.genomes[math.random(1, #species.genomes)]; g2 = species.genomes[math.random(1, #species.genomes)]; child = crossover(g1, g2); else g = species.genomes[math.random(1, #species.genomes)]; child = copyGenome(g); end; mutate(child); return child; end
+function removeStaleSpecies() local survived = {}; for s = 1,#pool.species do local species = pool.species[s]; table.sort(species.genomes, function (a,b) return (a.fitness > b.fitness); end); if #species.genomes > 0 then if species.genomes[1].fitness > species.topFitness then species.topFitness = species.genomes[1].fitness; species.staleness = 0; else species.staleness = species.staleness + 1; end; if species.staleness < StaleSpecies or species.topFitness >= pool.maxFitness then table.insert(survived, species); end; end; end; pool.species = survived; end
+function removeWeakSpecies() local survived = {}; local sum = totalAverageFitness(); for s = 1,#pool.species do local species = pool.species[s]; breed = math.floor(species.averageFitness / sum * Population); if breed >= 1 then table.insert(survived, species); end; end; pool.species = survived; end
+function addToSpecies(child) local foundSpecies = false; for s=1,#pool.species do local species = pool.species[s]; if not foundSpecies and sameSpecies(child, species.genomes[1]) then table.insert(species.genomes, child); foundSpecies = true; end; end; if not foundSpecies then local childSpecies = newSpecies(); table.insert(childSpecies.genomes, child); table.insert(pool.species, childSpecies); end; end
+function newGeneration() cullSpecies(false); rankGlobally(); removeStaleSpecies(); rankGlobally(); for s = 1,#pool.species do calculateAverageFitness(pool.species[s]); end; removeWeakSpecies(); local sum = totalAverageFitness(); local children = {}; for s = 1,#pool.species do local species = pool.species[s]; if sum > 0 then breed = math.floor(species.averageFitness / sum * Population) - 1; for i=1,breed do table.insert(children, breedChild(species)); end; end; end; cullSpecies(true); while #children + #pool.species < Population do if #pool.species > 0 then local species = pool.species[math.random(1, #pool.species)]; table.insert(children, breedChild(species)); else break; end; end; for c=1,#children do addToSpecies(children[c]); end; pool.generation = pool.generation + 1; writeGenerationBackupFile(); onNewGeneration(); end
+function initializePool() pool = newPool(); for i=1,Population do local basic = basicGenome(); addToSpecies(basic); end; initializeRun(); end
+function clearJoypad() controller = {}; for b = 1,#ButtonNames do controller[ButtonNames[b]] = false; end; joypad.set(1, controller); end
+
+--- MODIFIED: Added initialization for stagnation tracking ---
+function initializeRun()
+	CurrentRecord = onNewRecord()
+	local stateObject = savestate.object(currentSavestateSlot + 1)
+	savestate.load(stateObject)
+	rightmost = 0
+	pool.currentFrame = 1
+	clearJoypad()
+	local genome = getCurrentGenome()
+	getPositions()
+	genome.highestY = marioY
+	genome.initialY = marioY
+	genome.totalXDistanceTraveled = 0
+	previousMarioX = marioX
+	genome.bonusFitness = 0
+	genome.attemptedPipes = {}
+	genome.stagnationFrameCounter = 0 -- NEW: Frame counter for stagnation check
+	genome.stagnationCheckStartX = marioX -- NEW: Starting X position for the check period
+	genome.previousCoinCount = memory.readbyte(0x0DBE)
+	local score1 = memory.readbyte(0x0DAE); local score2 = memory.readbyte(0x0DAF); local score3 = memory.readbyte(0x0DB0)
+	genome.previousScore = (score3 % 16) * 100000 + math.floor(score3 / 16) * 10000 + (score2 % 16) * 1000 + math.floor(score2 / 16) * 100 + (score1 % 16) * 10 + math.floor(score1 / 16)
+	genome.previousMarioState = memory.readbyte(0x000E)
+	genome.levelCompleted = false
+	deathTimer = -1
+	previousDistanceToPowerup = -1
+	stuckFramesCounter = 0
+	generateNetwork(genome)
+	evaluateCurrent()
+end
+
+function evaluateCurrent() local genome = getCurrentGenome(); local inputs = getInputs(); controller = evaluateNetwork(genome.network, inputs); if controller["left"] and controller["right"] then controller["left"] = false; controller["right"] = false; end; if controller["up"] and controller["down"] then controller["up"] = false; controller["down"] = false; end; joypad.set(1, controller); end
+function nextGenome() pool.currentGenome = pool.currentGenome + 1; if pool.currentGenome > #pool.species[pool.currentSpecies].genomes then pool.currentGenome = 1; pool.currentSpecies = pool.currentSpecies+1; if pool.currentSpecies > #pool.species then newGeneration(); pool.currentSpecies = 1; end; end; end
+function fitnessAlreadyMeasured() local species = pool.species[pool.currentSpecies]; local genome = species.genomes[pool.currentGenome]; return genome.fitness ~= 0; end
+function displayGenome(genome) if not genome then return end; local network = genome.network; if not network or not network.neurons then return end; local cells = {}; local i = 1; local cell = {}; for dy = -BoxRadius, BoxRadius do for dx = -BoxRadius, BoxRadius do cell = {}; cell.x = 50 + 5 * dx; cell.y = 70 + 5 * dy; if network.neurons[i] then cell.value = network.neurons[i].value else cell.value = 0 end; cells[i] = cell; i = i + 1; end; end; local other_inputs_y = 110; for j = i, Inputs do cell = {}; cell.x = 50 + ((j - i) * 10); cell.y = other_inputs_y; if network.neurons[j] then cell.value = network.neurons[j].value else cell.value = 0 end; cells[j] = cell; end; for o = 1, Outputs do cell = {}; cell.x = 220; cell.y = 30 + 8 * o; if network.neurons[MaxNodes + o] then cell.value = network.neurons[MaxNodes + o].value else cell.value = 0 end; cells[MaxNodes + o] = cell; local color; if cell.value > 0 then color = 0xFF0000FF; else color = 0xFF000000; end; gui.drawtext(225, 26 + 8 * o, ButtonNames[o], toRGBA(color), 0x0); end; for n, neuron in pairs(network.neurons) do if n > Inputs and n <= MaxNodes then cell = {}; cell.x = 140; cell.y = 40; cell.value = neuron.value; cells[n] = cell; end; end; for n = 1, 4 do for _, gene in pairs(genome.genes) do if gene.enabled then local c1 = cells[gene.into]; local c2 = cells[gene.out]; if c1 and c2 then if gene.into > Inputs and gene.into <= MaxNodes then c1.x = 0.75 * c1.x + 0.25 * c2.x; if c1.x >= c2.x then c1.x = c1.x - 40; end; if c1.x < 90 then c1.x = 90; end; if c1.x > 220 then c1.x = 220; end; c1.y = 0.75 * c1.y + 0.25 * c2.y; end; if gene.out > Inputs and gene.out <= MaxNodes then c2.x = 0.25 * c1.x + 0.75 * c2.x; if c1.x >= c2.x then c2.x = c2.x + 40; end; if c2.x < 90 then c2.x = 90; end; if c2.x > 220 then c2.x = 220; end; c2.y = 0.25 * c1.y + 0.75 * c2.y; end; end; end; end; end; gui.drawbox(50 - BoxRadius * 5 - 3, 70 - BoxRadius * 5 - 3, 50 + BoxRadius * 5 + 2, 70 + BoxRadius * 5 + 2, toRGBA(0x80808080), toRGBA(0xFF000000)); for n, cell in pairs(cells) do if n <= InputSize then local color = 0x50000000; local outline = toRGBA(0x50000000); if cell.value == 1.0 then color = 0xFFBDBDBD; outline = toRGBA(0xFF000000); elseif cell.value == 0.9 then color = 0xFF228B22; outline = toRGBA(0xFF000000); elseif cell.value == 0.85 then color = 0xFF32CD32; outline = toRGBA(0xFF000000); elseif cell.value == 0.75 then color = 0xFFFFFF00; outline = toRGBA(0xFF000000); elseif cell.value == 0.6 then color = 0xFFFFD700; outline = toRGBA(0xFF000000); elseif cell.value == 0.5 then color = 0xFFD2691E; outline = toRGBA(0xFF000000); elseif cell.value == 0.25 then color = 0xFF8B4513; outline = toRGBA(0xFF000000); elseif cell.value < 0 then color = 0xFFFF0000; outline = toRGBA(0xFF000000); end; gui.drawbox(cell.x - 2, cell.y - 2, cell.x + 2, cell.y + 2, toRGBA(color), outline); elseif n > InputSize and (n > Inputs or cell.value ~= 0) then local gray = math.floor((cell.value + 1) / 2 * 256); if gray > 255 then gray = 255; end; if gray < 0 then gray = 0; end; local opacity = 0xFF000000; if cell.value == 0 then opacity = 0x50000000; end; local neuron_color = opacity + gray * 0x10000 + gray * 0x100 + gray; gui.drawbox(cell.x - 2, cell.y - 2, cell.x + 2, cell.y + 2, toRGBA(neuron_color), toRGBA(opacity)); end; end; for _, gene in pairs(genome.genes) do if gene.enabled then local c1 = cells[gene.into]; local c2 = cells[gene.out]; if c1 and c2 then local opacity = 0xA0000000; if c1.value == 0 then opacity = 0x20000000; end; local weight_color_val = 0x80 - math.floor(math.abs(sigmoid(gene.weight)) * 0x80); local line_color; if gene.weight > 0 then line_color = opacity + 0x8000 + 0x10000 * weight_color_val; else line_color = opacity + 0x800000 + 0x100 * weight_color_val; end; gui.drawline(c1.x + 1, c1.y, c2.x - 3, c2.y, toRGBA(line_color)); end; end; end; gui.drawbox(49, 69, 51, 71, toRGBA(0xCC0000FF), toRGBA(0x00000000)); if SHOW_MUTATION_RATES then local pos = 120; for mutation, rate in pairs(genome.mutationRates) do gui.drawtext(16, pos, mutation .. ": " .. rate, toRGBA(0xFF000000), 0x0); pos = pos + 8; end; end; end
+
+-- File I/O functions
+function writeFile(filename) local file = io.open(filename, "w"); file:write(pool.generation .. "\n"); file:write(pool.maxFitness .. "\n"); file:write(#pool.species .. "\n"); for n,species in pairs(pool.species) do file:write(species.topFitness .. "\n"); file:write(species.staleness .. "\n"); file:write(#species.genomes .. "\n"); for m,genome in pairs(species.genomes) do file:write(genome.fitness .. "\n"); file:write(genome.maxneuron .. "\n"); for mutation,rate in pairs(genome.mutationRates) do file:write(mutation .. "\n"); file:write(rate .. "\n"); end; file:write("done\n"); file:write(#genome.genes .. "\n"); for l,gene in pairs(genome.genes) do file:write(gene.into .. " "); file:write(gene.out .. " "); file:write(gene.weight .. " "); file:write(gene.innovation .. " "); if(gene.enabled) then file:write("1\n"); else file:write("0\n"); end; end; end; end; file:close(); end
+function savePool() writeFile(SAVE_LOAD_FILE); end
+function loadFile(filename) local file = io.open(filename, "r"); pool = newPool(); pool.generation = file:read("*number"); pool.maxFitness = file:read("*number"); local numSpecies = file:read("*number"); for s=1,numSpecies do local species = newSpecies(); table.insert(pool.species, species); species.topFitness = file:read("*number"); species.staleness = file:read("*number"); local numGenomes = file:read("*number"); for g=1,numGenomes do local genome = newGenome(); table.insert(species.genomes, genome); genome.fitness = file:read("*number"); genome.maxneuron = file:read("*number"); local line = file:read("*line"); while line ~= "done" do genome.mutationRates[line] = file:read("*number"); line = file:read("*line"); end; local numGenes = file:read("*number"); for n=1,numGenes do local gene = newGene(); table.insert(genome.genes, gene); local enabled; gene.into, gene.out, gene.weight, gene.innovation, enabled = file:read("*number", "*number", "*number", "*number", "*number"); if enabled == 0 then gene.enabled = false; else gene.enabled = true; end; end; end; end; file:close(); while fitnessAlreadyMeasured() do nextGenome(); end; initializeRun(); end
+function loadPool() loadFile(LOAD_FROM_FILE); end
+function playTop() local maxfitness = 0; local maxs, maxg; for s,species in pairs(pool.species) do for g,genome in pairs(species.genomes) do if genome.fitness > maxfitness then maxfitness = genome.fitness; maxs = s; maxg = g; end; end; end; pool.currentSpecies = maxs; pool.currentGenome = maxg; pool.maxFitness = maxfitness; initializeRun(); return; end
+function restart() if input.popup("Are you sure you want to restart?") == "yes" then onRestart(); initializePool(); end; end
+function getCurrentGenome() local species = pool.species[pool.currentSpecies]; return species.genomes[pool.currentGenome]; end
+
+-- #############################################################################
+-- ### HYBRID FITNESS AND TIMEOUT LOGIC ########################################
+-- #############################################################################
+function getTotalFitness() local genome = getCurrentGenome(); local progressFitness = rightmost * TUNABLES.REWARD_PROGRESS_PER_PIXEL; local odometerFitness = genome.totalXDistanceTraveled * TUNABLES.REWARD_ODOMETER_PER_PIXEL; local explorationFitness = (genome.initialY - genome.highestY) * TUNABLES.REWARD_MAX_HEIGHT_PER_PIXEL; local powerupSeekingBonus = 0; local powerupTarget = scanForPowerups(); if powerupTarget then local currentDistance = getProximity(marioX, marioY, powerupTarget.x, powerupTarget.y); if previousDistanceToPowerup ~= -1 then local distanceClosed = previousDistanceToPowerup - currentDistance; powerupSeekingBonus = distanceClosed * TUNABLES.FITNESS_POWERUP_SEEK_MULTIPLIER; end; previousDistanceToPowerup = currentDistance; else previousDistanceToPowerup = -1; end; local fitness = progressFitness + odometerFitness + explorationFitness + genome.bonusFitness + powerupSeekingBonus; if fitness == 0 then fitness = -1; end; return fitness; end
+function getGenerationPercentage() local measured, total = 0, 0; for _,species in pairs(pool.species) do for _,genome in pairs(species.genomes) do total = total + 1; if genome.fitness ~= 0 then measured = measured + 1; end; end; end; if total == 0 then return 0 end; return math.floor(measured / total * 100); end
+function isTimeOut() return stuckFramesCounter > TUNABLES.STUCK_FRAME_TIMEOUT; end
+function updateTimeout() if marioX > rightmost then rightmost = marioX; end; if math.abs(marioX - previousMarioX) < STUCK_THRESHOLD then stuckFramesCounter = stuckFramesCounter + 1; else stuckFramesCounter = 0; end; end
+function onRestart() clearPlayingRecords(); clearGenerationRecords(); end
+function onNewRecord() if SynchronizedPlayback then resetPlaybackFrames(); end; return newRecording(); end
+function onNewGeneration() currentSavestateSlot = (currentSavestateSlot + 1) % 10; emu.print("New Generation! Loading savestate slot " .. (currentSavestateSlot + 1) .. "..."); if SaveGenerationRecords then writeRecordsBackupFile(); end; clearGenerationRecords(); end
+
+--- MODIFIED: isRunFinished now also checks the isStagnant flag ---
+function isRunFinished(isStagnant) return isDead() or isTimeOut() or (deathTimer == 0) or isStagnant; end
+
+function onRecordCompleted(record, generation, species, genome, fitness) if CrossFadeOnRestart then startScreenCrossFade(); end; if SaveGenerationRecords then saveGenerationRecord(record, generation, species, genome, fitness); end; addRecordToPlayback(record); end
+function onDraw() getPositions(); drawPlayingRecords(); drawScreenCrossFade(); drawGUI(); end
+function waitForFrames(frameCount) for i = 1,frameCount do emu.frameadvance(); end; end
+function onFrameCompleted(currentRecord, currentFrame) recordCurrentFrame(currentRecord); updatePlaybackFrame(currentFrame); updateScreenCrossFade(); end
+
+-- #############################################################################
+-- ### MAIN LOGIC ##############################################################
+-- #############################################################################
+loadGUISprites(); loadCharacterSprites(); gui.register(onDraw)
+if LOAD_FROM_FILE then loadPool() end
+if pool == nil then initializePool() end
+
+while true do
+	if pool.currentFrame % 5 == 0 then evaluateCurrent(); end
+	joypad.set(1, controller)
+
+	getPositions()
+	updateTimeout()
+	updateMultiObjectiveRewards()
+
+	local genome = getCurrentGenome()
+    local isStagnant = false -- NEW: Flag to signal the end of the run due to stagnation
+
+	--- NEW: STAGNATION CHECK LOGIC ---
+    genome.stagnationFrameCounter = genome.stagnationFrameCounter + 1
+    if genome.stagnationFrameCounter >= TUNABLES.STAGNATION_TIMEOUT_FRAMES then
+        local distanceMoved = math.abs(marioX - genome.stagnationCheckStartX)
+        if distanceMoved < TUNABLES.STAGNATION_X_THRESHOLD then
+            -- The AI has been unproductive, penalize and end the run
+            genome.bonusFitness = genome.bonusFitness + TUNABLES.PENALTY_STAGNATION
+            isStagnant = true
+        else
+            -- The AI was productive, reset the check for the next cycle
+            genome.stagnationFrameCounter = 0
+            genome.stagnationCheckStartX = marioX
+        end
+    end
+
+	--- ONE-TIME PIPE ATTEMPT REWARD LOGIC ---
+    local mario_grid_x = math.floor(((marioX + 8) % 256) / 16); local mario_grid_y = math.floor((marioY + 16 - 32) / 16)
+    local page = math.floor((marioX + 8) / 256) % 2; local addr = 0x500 + page * 13 * 16 + mario_grid_y * 16 + mario_grid_x
+    local tile_under_mario = memory.readbyte(addr)
+    if (tile_under_mario == TUNABLES.TILE_ID_PIPE_TOP_V or tile_under_mario == TUNABLES.TILE_ID_PIPE_TOP_H) and controller["down"] then
+        local pipeKey = tostring(mario_grid_x) .. "," .. tostring(mario_grid_y) .. "," .. tostring(page)
+        if not genome.attemptedPipes[pipeKey] then
+            genome.bonusFitness = genome.bonusFitness + TUNABLES.REWARD_PIPE_ENTRY_ATTEMPT
+            genome.attemptedPipes[pipeKey] = true
+        end
+    end
+	
+	local distanceMoved = math.abs(marioX - previousMarioX)
+	genome.totalXDistanceTraveled = genome.totalXDistanceTraveled + distanceMoved
+	if marioY < genome.highestY then genome.highestY = marioY; end
+
+	--- MODIFIED: Death logic now includes a specific check for timer death ---
+	if isDead() and deathTimer == -1 then
+        if readGameTimer() == 0 then
+            -- Apply the devastating extra penalty for letting the timer run out
+            genome.bonusFitness = genome.bonusFitness + TUNABLES.PENALTY_TIMER_DEATH
+        end
+		genome.bonusFitness = genome.bonusFitness + TUNABLES.PENALTY_DEATH
+		deathTimer = TUNABLES.DEATH_GRACE_PERIOD_FRAMES
+	end
+
+	if deathTimer > 0 then deathTimer = deathTimer - 1; end
+
+	pool.currentFrame = pool.currentFrame + 1
+	onFrameCompleted(CurrentRecord, pool.currentFrame)
+
+	if isRunFinished(isStagnant) then
+		local fitness = getTotalFitness()
+		genome.fitness = fitness
+		if fitness > pool.maxFitness then
+			pool.maxFitness = fitness
+			emu.print("New Max Fitness: " .. math.floor(pool.maxFitness))
+			writeGenerationBackupFile()
+		end
+		emu.print("Gen: " .. pool.generation .. " Sp: " .. pool.currentSpecies .. " G: " .. pool.currentGenome .. " Fitness: " .. fitness)
+		if PauseAfterDeath and isDead() then waitForFrames(15); end
+		pool.currentSpecies = 1
+		pool.currentGenome = 1
+		while #pool.species > 0 and fitnessAlreadyMeasured() do nextGenome(); end
+		onRecordCompleted(CurrentRecord, pool.generation, pool.currentSpecies, pool.currentGenome, fitness)
+		initializeRun()
+	else
+		previousMarioX = marioX
+	end
+
+	runScheduledFunctions()
+	emu.frameadvance()
+end
