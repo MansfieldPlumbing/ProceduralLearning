@@ -1,0 +1,54 @@
+PowerShell 7.7.0; .NET 11.0.0
+=== Invoke-StudentPerceptHunt.ps1 ===
+Projection verification: both tensor layouts, source identity and population moments passed
+Admission controls: target leakage, pseudoreplication, and duplicate-root family alias rejected
+
+Synthetic        : True
+TotalPatterns    : 11
+AdmittedOrNom    : 4
+Demoted          : 3
+LoweredDelegates : 4
+ExternalDelegate : 1
+DormantReveries  : 6
+Capabilities     : 1
+
+PSNL roundtrip verified: patterns=11, reveries=6, cases=546, judgments=25
+EXIT=0
+
+=== Gate8-RefineLoop.ps1 ===
+--- Gate 8: Counterexample-Guided Refine Loop (mechanics only) ---
+  Synthetic Case: mechanics only
+  Initial Contradictions: 1
+  Exhaustive Optimum Contradictions: 0
+  Refine Loop Contradictions: 0
+  Store Replayed Features: Direction, X
+  Store Provenance Nodes: 3 (Kept: 2, Rejected: 1)
+GATE8_REFINE_LOOP: InitialContradictions=1, FinalContradictions=0, OptimumContradictions=0, KeptPercepts=Direction, ProvenanceNodes=3, RejectedTransitions=1
+EXIT=0
+
+=== Gate9-InferenceContracts.ps1 ===
+SameContextCandidateEvaluations=2 -> 1
+GATE_INFERENCE_CONTRACT=PASS; Checks=27
+Scope=Expectation provenance and relation retrieval; synthetic schema fixtures; no domain correctness claim
+EXIT=0
+
+=== Gate10-UnseenAnalogicalSearch.ps1 ===
+GATE_UNSEEN_ANALOGICAL_SEARCH=PASS; Checks=13
+CallPath=Invoke-PerceptRefine -> prediction justification -> surprise attribution -> stored analogy -> existing admission -> retained provenance
+FreshCandidateEvaluations=3
+ExperiencedCandidateEvaluations=1
+AfterRemovalCandidateEvaluations=3
+IndependentHeldOutAdmission=PASS; FalseAnalogy=Rejected; Replay=PASS
+Scope=Integrated ordinary refinement on synthetic unseen families; pronunciation accuracy remains unmeasured
+EXIT=0
+
+=== Key input SHA-256 ===
+5302406fd4ec76417d8ca0aa62d405432e6e589d901ec2a9a95abbbf2d879ae6  tests/Gate8-RefineLoop.ps1
+98e933da37b8f08e07a079363d8f1a10e8bf87fa7ba965222e95c23c30456976  tests/Gate9-InferenceContracts.ps1
+0eedcc999115604288e9f3b2b703128196a2e72c89fbac68ae6be850735c2729  tests/Gate10-UnseenAnalogicalSearch.ps1
+615837cf7e6f160e5b02e075582a92d9ac45c3af6e7e54f00221692ff5610360  src/Refine.ps1
+3c8581136c3aac1be97939f33fc65ca9aacd565be4f255c20a0ae82fa37947b1  src/Analogy.ps1
+220a6ea4c74e9ecd83bc28c19c4470ade4869763284307d207ceec5a8679eaf7  src/Expectations.ps1
+f2ff43df3551cd0473328499fefa2d3509838a7e632811bf7b9998de82d4fd48  src/Proposal.ps1
+25d9d55d0b9fbcb1b5638a6a9c81cc092c7c7c7bef02c9c6f74a70ccea52c5d1  src/Store.ps1
+96bf85e85d78776d7a01b276491c51835e027cd25852a45b08c5feaf0c9f6983  Invoke-StudentPerceptHunt.ps1
