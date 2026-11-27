@@ -1,0 +1,16 @@
+candidates=6 exact_discovery=2
+relation=OAM[1].X -> OAM[0].X slope=1 offset=-8
+relation=OAM[0].X -> OAM[1].X slope=1 offset=8
+trial=fixture/5 expected=115 actual=115 error=0
+trial=fixture/6 expected=52 actual=142 error=90
+reliance=Insufficient families=1 outside=1 reveries=1
+render=1 nonzero=192 oam=280100142802001C28050082
+render=2 nonzero=192 oam=280300262804002E28050048
+render=3 nonzero=192 oam=2801004128020049280600B4
+render=4 nonzero=192 oam=2803005A280400622805006E
+render=5 nonzero=192 oam=280400732803007B2806003C
+render=6 nonzero=192 oam=2801008E2805003C28020096
+offset-only frame=5 candidates=1->0 count=1
+offset-only frame=6 candidates=2->0 count=1
+offset-only frame=7 candidates=1->0,2->1 count=2
+checkpoint=e3458abd-e4b9-4967-9b0b-d4c39d6ccc97 bytes=10907

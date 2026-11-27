@@ -1,0 +1,3 @@
+target=slot1 status=Matched binding=slot1 equivalence=NotProved
+target=slot2 status=Matched binding=slot2 equivalence=NotProved
+multiple-candidate graph status=DifferentTopology
