@@ -1,0 +1,247 @@
+--- a/Student/Invoke-Student.ps1
++++ b/Student/Invoke-Student.ps1
+@@ -17,6 +17,7 @@
+     [string]$ExperienceRoot,
+     [string]$ModelPath=(Join-Path $PSScriptRoot 'assets/kokoro-v1_0.pth'),
+     [string]$WordNet=(Join-Path $PSScriptRoot 'assets/wordnet.xml.gz'),
++    [switch]$LinguisticOnly,
+     [ValidateRange(2,64)][int]$Threads=4
+ )
+ 
+@@ -1406,6 +1407,7 @@
+     [CoreClause]$RelativeClause
+     [CoreNominal]$Appositive
+     [CoreOccurrence]$Marker
++    [InquiryRelation]$Qualification
+ }
+ 
+ class StudentGrammarEngine {
+@@ -1626,14 +1628,18 @@
+         }
+         $this.Trace.Add('StudentGrammarEngine.CompleteClause')
+     }
++[void] CloseSpan() {
++        if($this.ClauseWords -eq 0){return}
++        [CoreClauseSpan]$span=[CoreClauseSpan]::new();$span.First=$this.ClauseStart;$span.Last=$this.Occurrences.Count-1;$span.Candidates=$this.Candidates;$this.Clauses.Add($span)
++        $this.ClauseStart=$this.Occurrences.Count;$this.ClauseWords=0
++        $this.Candidates=[CoreCandidate[]]::new(1);$this.Candidates[0]=[CoreCandidate]::new();$this.Candidates[0].Base=$this.ClauseStart
++        $this.Boundary=$false;$this.Trace.Add('StudentGrammarEngine.ClauseClosed')
++    }
+ [void] Add([CoreOccurrence]$o) {
+         # A capitalized word after a sentence stop closes the clause (a lowercase one follows an abbreviation): its span
+         # and candidates are kept, and a fresh clause starts at this occurrence. The occurrence bound holds per clause.
+         if($o.Kind -cne 'Boundary' -and $this.Boundary -and $this.ClauseWords -gt 0 -and [char]::IsUpper($o.Text.get_Chars(0))){
+-            [CoreClauseSpan]$span=[CoreClauseSpan]::new();$span.First=$this.ClauseStart;$span.Last=$this.Occurrences.Count-1;$span.Candidates=$this.Candidates;$this.Clauses.Add($span)
+-            $this.ClauseStart=$this.Occurrences.Count;$this.ClauseWords=0
+-            $this.Candidates=[CoreCandidate[]]::new(1);$this.Candidates[0]=[CoreCandidate]::new();$this.Candidates[0].Base=$this.ClauseStart
+-            $this.Trace.Add('StudentGrammarEngine.ClauseClosed')
++            $this.CloseSpan()
+         }
+         if($this.Occurrences.Count-$this.ClauseStart -ge 256){throw [ArgumentOutOfRangeException]::new('occurrences')}
+         $o.Identity=$this.Occurrences.Count;$this.Occurrences.Add($o)
+@@ -1784,17 +1790,20 @@
+         $a.Compositions=$comps.ToArray();return $a
+     }
+     static [ClauseAttempt[]] Compose([GrammarOperand[]]$words){
++        return [ClauseComposition]::Compose($words,0,$words.Length)
++    }
++    static [ClauseAttempt[]] Compose([GrammarOperand[]]$words,[int]$first,[int]$limit){
+         $out=[Collections.Generic.List[ClauseAttempt]]::new()
+-        for($i=0;$i -lt $words.Length;$i++){
++        for($i=$first;$i -lt $limit;$i++){
+             $w=$words[$i].Text.ToLowerInvariant();if($words[$i].Kind -ne 'Word' -or $w -notin @('when','and')){continue}
+-            if($i -eq 0 -and $w -eq 'when'){
++            if($i -eq $first -and $w -eq 'when'){
+                 # Propose all possible right-clause starts, not just those after commas.
+-                for($j=2;$j -lt $words.Length;$j++){
+-                    if($words[$j].Kind -eq 'Word'){$out.Add([ClauseComposition]::Attempt($words,$i,1,$j,$j,$words.Length,'TemporalSubordination','Preposed'))}
++                for($j=$first+2;$j -lt $limit;$j++){
++                    if($words[$j].Kind -eq 'Word'){$out.Add([ClauseComposition]::Attempt($words,$i,$first+1,$j,$j,$limit,'TemporalSubordination','Preposed'))}
+                 }
+-            }elseif($i -gt 0 -and $i+1 -lt $words.Length){
++            }elseif($i -gt $first -and $i+1 -lt $limit){
+                 $kind='Coordination';if($w -eq 'when'){$kind='TemporalSubordination'}
+-                $out.Add([ClauseComposition]::Attempt($words,$i,0,$i,$i+1,$words.Length,$kind,'Medial'))
++                $out.Add([ClauseComposition]::Attempt($words,$i,$first,$i,$i+1,$limit,$kind,'Medial'))
+             }
+         }
+         return $out.ToArray()
+@@ -3536,7 +3545,8 @@
+ $phase3=[double[]]$phase0.Clone(); [Array]::Reverse($phase3)
+ $script:TruePeakFir=[double[]]($phase0+$phase1+$phase2+$phase3)
+ 
+-if($Operation -eq 'Reference' -or ($Operation -eq 'Library' -and [IO.File]::Exists($ModelPath))){
++if($LinguisticOnly -and $Operation -eq 'Reference'){throw 'LinguisticOnly cannot be used for stock reference production.'}
++if($Operation -eq 'Reference' -or ($Operation -eq 'Library' -and !$LinguisticOnly -and [IO.File]::Exists($ModelPath))){
+     $sourceHash=(Get-FileHash -LiteralPath $StudentEntry).Hash
+     $NumericAssembly=Join-Path $StudentRoot 'lib/Kokoro.OfflineRender.dll'
+     $assembly=[Reflection.Assembly]::LoadFrom($NumericAssembly)
+@@ -3674,6 +3684,20 @@
+         $this.IrregularForms=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
+     }
+ }
++class StudentCompositionSpan {
++    [CoreClauseSpan]$Source
++    [int]$First
++    [int]$Limit
++    [string]$Status
++    [CoreClause[]]$Interpretations=@()
++    [ParentheticalConstruction[]]$Parentheticals=@()
++}
++class StudentTokenBinding {
++    [CoreToken]$Token
++    [GrammarOperand]$Operand
++    [string]$Status
++    [bool]$HasEmission
++}
+ class StudentComposition {
+     [string]$Text
+     [CoreEngine]$SourceEngine
+@@ -3685,6 +3709,8 @@
+     [CoreClause[]]$FiniteClauses=@()
+     [ParentheticalConstruction[]]$Parentheticals=@()
+     [InquiryRelation]$ConstructionQualification
++    [StudentCompositionSpan[]]$Spans=@()
++    [StudentTokenBinding[]]$TokenBindings=@()
+ }
+ function Get-StudentLexicon {
+     if($null -ne $script:StudentLexicon){return $script:StudentLexicon}
+@@ -3708,6 +3734,11 @@
+     $c=[StudentComposition]::new();$c.Text=$Passage;$c.Lexicon=$lexicon
+     $c.SourceEngine=[CoreEngine]::new();$c.SourceEngine.Polish=$true;$c.SourceEngine.Scan($Passage);$c.Pronunciation=$c.SourceEngine.Result($Passage)
+     $c.Grammar=[StudentGrammarEngine]::new();$operands=[Collections.Generic.List[GrammarOperand]]::new()
++    $tokensByOccurrence=[Collections.Generic.Dictionary[int,Collections.Generic.List[CoreToken]]]::new()
++    foreach($token in $c.Pronunciation.Tokens){
++        $list=$null;if(!$tokensByOccurrence.TryGetValue($token.Identity,[ref]$list)){$list=[Collections.Generic.List[CoreToken]]::new();$tokensByOccurrence.Add($token.Identity,$list)};$list.Add($token)
++    }
++    $pendingStop=$false
+     foreach($o in $c.SourceEngine.Occurrences){
+         $q=[GrammarOperand]::new($o)
+         if($o.Kind -ceq 'Word'){
+@@ -3735,24 +3766,64 @@
+ 
+             if($q.AgreementKind -eq 'BarePresent' -and $lexicon.IrregularForms.Contains($q.Text)){$q.AgreementKind='Unknown'}
+         }
++        # The compiled inlet already resolved ordinary abbreviations (their stop
++        # token has no emitted symbols). Respect that decision, including lowercase
++        # following sentences. This is an authored segmentation policy, not discourse inference.
++        if($pendingStop -and $q.Kind -ne 'Boundary'){$c.Grammar.CloseSpan();$pendingStop=$false}
++        $c.Grammar.Boundary=$false
+         $c.Grammar.Add($q);$operands.Add($q)
++        if($q.Kind -eq 'Boundary' -and $q.Text -in '.','!','?'){
++            $list=$null
++            if($tokensByOccurrence.TryGetValue($q.Identity,[ref]$list)){
++                foreach($t in $list){if($t.Word -ceq $q.Text -and $t.SourceStart -eq $q.Start -and $t.SourceEnd -eq $q.End -and $null -ne $t.EmissionStart -and $null -ne $t.EmissionEnd -and $t.EmissionEnd -gt $t.EmissionStart){$pendingStop=$true}}
++            }
++        }
+         if(![object]::ReferenceEquals($q.Source,$c.SourceEngine.Occurrences[$q.Identity])){throw 'Occurrence identity lost.'}
+     }
+-    $c.Operands=$operands.ToArray();$c.Relations=[ClauseComposition]::Compose($c.Operands)
+-    # Prefer the finite construction for its explicit negation/complement scope; retain existing candidates and alternatives.
+-    $limit=$c.Operands.Length;while($limit -gt 0 -and $c.Operands[$limit-1].Kind -ne 'Word'){$limit--}
+-    $finite=$c.Grammar.FiniteClause($c.Operands,0,$limit)
+-    if($null -ne $finite){$c.FiniteClauses=@($finite)}else{
+-        $c.Parentheticals=$c.Grammar.DiscoverParentheticals($c.Operands,$limit)
+-        if($c.Parentheticals.Count -eq 1){
+-            if($PSBoundParameters.ContainsKey('SugarRules')){
+-                # When supplied, the acquired rule must authorize realization of the optional construction.
+-                foreach($rule in $SugarRules){$w=$rule.Apply($c);if($null -ne $w){$c.ConstructionQualification=$rule;$c.FiniteClauses=@($w.Host);break}}
+-            }else{$c.FiniteClauses=@($c.Parentheticals[0].Host)}
+-        }else{
+-        foreach($cand in $c.Grammar.Candidates){if([ClauseComposition]::Complete($cand,$c.Operands,0,$limit)){$c.FiniteClauses+=@($cand.Clause)}}
++    $c.Operands=$operands.ToArray()
++    # Reuse the grammar's retained spans, including its still-open final span. Never
++    # re-scan substrings or replace original occurrence coordinates with local ones.
++    $ranges=[Collections.Generic.List[CoreClauseSpan]]::new();$ranges.AddRange($c.Grammar.Clauses)
++    if($c.Grammar.ClauseStart -lt $c.Operands.Length){$tail=[CoreClauseSpan]::new();$tail.First=$c.Grammar.ClauseStart;$tail.Last=$c.Operands.Length-1;$tail.Candidates=$c.Grammar.Candidates;$ranges.Add($tail)}
++    $attempts=[Collections.Generic.List[ClauseAttempt]]::new()
++    $spans=[Collections.Generic.List[StudentCompositionSpan]]::new()
++    foreach($range in $ranges){
++        $s=[StudentCompositionSpan]::new();$s.Source=$range;$s.First=$range.First;$s.Limit=$range.Last+1
++        $attempts.AddRange([ClauseComposition]::Compose($c.Operands,$s.First,$s.Limit))
++        $limit=$s.Limit;while($limit -gt $s.First -and $c.Operands[$limit-1].Kind -ne 'Word'){$limit--}
++        $s.Status='Unresolved'
++        $finite=$c.Grammar.FiniteClause($c.Operands,$s.First,$limit)
++        if($null -ne $finite){$s.Interpretations=@($finite);$s.Status='Resolved'}else{
++            if($limit -gt $s.First){$words=[GrammarOperand[]]$c.Operands[$s.First..($limit-1)];$s.Parentheticals=$c.Grammar.DiscoverParentheticals($words,$words.Length)}
++            if($s.Parentheticals.Count -eq 1){
++                $p=$s.Parentheticals[0];$s.Interpretations=@($p.Host)
++                if($PSBoundParameters.ContainsKey('SugarRules')){
++                    $s.Status='Unqualified'
++                    foreach($rule in $SugarRules){if($null -ne $rule.Apply($p)){$p.Qualification=$rule;$s.Status='Resolved';break}}
++                }else{$s.Status='Resolved'}
++            }elseif($s.Parentheticals.Count -gt 1){$s.Status='Ambiguous'}else{
++                $s.Interpretations=@(foreach($cand in $range.Candidates){if([ClauseComposition]::Complete($cand,$c.Operands,$s.First,$limit)){$cand.Clause}})
++                if($s.Interpretations.Count -eq 1){$s.Status='Resolved'}elseif($s.Interpretations.Count -gt 1){$s.Status='Ambiguous'}
++            }
++        }
++        if($s.Status -eq 'Resolved'){$c.FiniteClauses+=@($s.Interpretations)}
++        $c.Parentheticals+=@($s.Parentheticals);$spans.Add($s)
++    }
++    $c.Relations=$attempts.ToArray();$c.Spans=$spans.ToArray()
++    if($c.Parentheticals.Count -eq 1){$c.ConstructionQualification=$c.Parentheticals[0].Qualification}
++    # Expose the original compiled-driver emission coordinates, including unbound
++    # normalization cases. This is an observation, not a duration or stress prediction.
++    $bindings=[Collections.Generic.List[StudentTokenBinding]]::new()
++    foreach($token in $c.Pronunciation.Tokens){
++        $b=[StudentTokenBinding]::new();$b.Token=$token;$b.Status='Unbound'
++        if($null -ne $token.EmissionStart -and $null -ne $token.EmissionEnd -and $token.EmissionStart -ge 0 -and $token.EmissionEnd -ge $token.EmissionStart -and $token.EmissionEnd -le $c.Pronunciation.SymbolIds.Length){$b.HasEmission=$true}
++        if($token.Identity -ge 0 -and $token.Identity -lt $c.Operands.Length){
++            $o=$c.Operands[$token.Identity]
++            if($o.Text -ceq $token.Word -and $o.Start -eq $token.SourceStart -and $o.End -eq $token.SourceEnd){$b.Operand=$o;$b.Status='Bound'}
+         }
++        $bindings.Add($b)
+     }
++    $c.TokenBindings=$bindings.ToArray()
+ 
+     $c
+ }
+@@ -4587,9 +4658,13 @@
+     [uint64]$Handle
+     [bool] Recognizes([LinguisticConstructionCase]$c){return $null -ne $c.Witness -and $c.Witness.Kind -eq $this.Construction}
+     [ParentheticalConstruction] Apply([StudentComposition]$c){
++        if($c.Parentheticals.Count -ne 1){return $null}
++        return $this.Apply($c.Parentheticals[0])
++    }
++    [ParentheticalConstruction] Apply([ParentheticalConstruction]$p){
+         if(!$this.DependenciesCurrent() -or $null -eq $this.Current -or $this.Current.Reliance -ne [InquiryReliance]::ObservedScope){return $null}
+-        if($c.Parentheticals.Count -ne 1 -or $c.Parentheticals[0].Kind -ne $this.Construction){return $null}
+-        return $c.Parentheticals[0]
++        if($null -eq $p -or $p.Kind -ne $this.Construction){return $null}
++        return $p
+     }
+     [void] Revoke(){
+         $j=[InquiryJudgment]::new();$j.Reliance=[InquiryReliance]::Demoted;$j.Reason='Construction qualification withdrawn';$this.Record($j);$this.ForceDependenciesValid($false)
+@@ -4760,9 +4835,9 @@
+         $this.Owner=$vom.Register($owner,$c,[StudentComposition],$null)
+         $this.Block=[InquiryBlock]::new();$this.Block.Owner=$c;$this.Block.Identity=$c.Text
+         foreach($cl in $c.FiniteClauses){$this.AddClause($cl)}
+-        if($c.Parentheticals.Count -eq 1 -and $c.FiniteClauses.Count -eq 1 -and [object]::ReferenceEquals($c.FiniteClauses[0],$c.Parentheticals[0].Host) -and ($null -eq $c.ConstructionQualification -or $c.ConstructionQualification.DependenciesCurrent())){
++        foreach($p in $c.Parentheticals){
++            if($p.Host -notin $c.FiniteClauses -or ($null -ne $p.Qualification -and !$p.Qualification.DependenciesCurrent())){continue}
+             $firstSupplement=$this.Syntax.Count
+-            $p=$c.Parentheticals[0]
+             switch($p.Kind){
+                 RelativeClause {
+                     $this.AddClause($p.RelativeClause)
+@@ -4772,9 +4847,9 @@
+                 Apposition {$this.Link([LinguisticRelationKind]::Apposition,$p.Antecedent,$p.Appositive.Head,$p.Host,'Appositive nominal');$this.AddNominal($p.Appositive,$p.Host)}
+                 DiscourseMarker {$this.Link([LinguisticRelationKind]::DiscourseMarker,$p.Host.Predicate,$p.Marker,$p.Host,'Parenthetical discourse connective')}
+             }
+-            if($null -ne $c.ConstructionQualification){
++            if($null -ne $p.Qualification){
+                 for($i=$firstSupplement;$i -lt $this.Syntax.Count;$i++){
+-                    $r=$this.Syntax[$i];$r.Constituents=@($c.ConstructionQualification);$r.ConstituentJudgments=@($c.ConstructionQualification.Current);$c.ConstructionQualification.RegisterDependent($r)
++                    $r=$this.Syntax[$i];$r.Constituents=@($p.Qualification);$r.ConstituentJudgments=@($p.Qualification.Current);$p.Qualification.RegisterDependent($r)
+                 }
+             }
+         }
+@@ -4880,7 +4955,7 @@
+         $this.RevokeFocus();$out=[Collections.Generic.HashSet[LinguisticContrast]]::new()
+         foreach($r in $this.Syntax){if(!$r.DependenciesCurrent()){continue};foreach($o in @($r.Source,$r.Target)){$k=$this.Classify($o,$r.Scope);if($k -ne [LinguisticContrast]::None){$null=$out.Add($k)}}};return [LinguisticContrast[]]@($out)
+     }
+-    [void] Dispose(){ $this.RevokeFocus();if($null -ne $this.Composition.ConstructionQualification){foreach($r in $this.Syntax){$null=$this.Composition.ConstructionQualification.Dependents.Remove($r)}};$null=$this.Ownership.Revoke($this.Owner);$this.Ownership.Collect() }
++    [void] Dispose(){ $this.RevokeFocus();foreach($r in $this.Syntax){foreach($dependency in $r.Constituents){$null=$dependency.Dependents.Remove($r)}};$null=$this.Ownership.Revoke($this.Owner);$this.Ownership.Collect() }
+ }
+ function New-StudentLinguisticAttention([StudentComposition]$Composition){return [LinguisticAttention]::new($Composition,$script:StudentVom,$script:StudentOwner)}
+ 

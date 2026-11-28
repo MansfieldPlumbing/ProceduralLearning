@@ -1,0 +1,5 @@
+METHOD Void Scan(System.String)
+METHOD Int32 ScanNext(System.String, Int32)
+METHOD CoreResult Result(System.String)
+BEGIN length=690
+SCAN ms=31.9204 occurrences=159

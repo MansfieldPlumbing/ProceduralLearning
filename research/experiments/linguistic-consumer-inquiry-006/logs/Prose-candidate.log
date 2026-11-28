@@ -1,0 +1,9 @@
+source_sha256=C8F5DE222FCF1804197E97B0DF02D30D25AB70715FCF93BB8D61C0F7B2C13ACB
+paragraph=1 operands=67 phones=299 complete=False symbolParity=True finite=0 syntax=0 spans=Unresolved ms=9695.2823
+paragraph=2 operands=63 phones=280 complete=True symbolParity=True finite=0 syntax=0 spans=Unresolved ms=84.7883
+paragraph=3 operands=168 phones=727 complete=False symbolParity=True finite=1 syntax=3 spans=Unresolved,Unresolved,Resolved,Unresolved ms=482.4441
+paragraph=4 operands=23 phones=116 complete=True symbolParity=True finite=0 syntax=0 spans=Unresolved ms=16.1939
+paragraph=5 operands=44 phones=216 complete=True symbolParity=True finite=0 syntax=0 spans=Unresolved ms=36.5014
+paragraph=6 operands=157 phones=698 complete=False symbolParity=True finite=0 syntax=0 spans=Unresolved,Unresolved,Unresolved ms=138.3907
+paragraph=7 operands=64 phones=256 complete=False symbolParity=True finite=0 syntax=0 spans=Unresolved,Unresolved,Unresolved,Unresolved,Unresolved ms=34.3739
+paragraph=8 operands=167 phones=695 complete=False symbolParity=True finite=1 syntax=2 spans=Resolved,Unresolved,Unresolved,Unresolved,Unresolved,Unresolved,Unresolved ms=111.1022

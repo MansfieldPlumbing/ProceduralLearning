@@ -1,0 +1,40 @@
+COLD composition_ms=9306.9704
+PASS Two sentences realize separately
+PASS Both predicates retained
+PASS Span ranges contiguous and exhaustive
+PASS Unchanged production phonemizer output
+BINDINGS bound=14 unbound=0 covered=40/53
+PASS First sentence focus does not cross into second
+PASS Second sentence focus selects local negation and withdraws prior focus
+PASS Unmarked text does not invent focus
+PASS Repeated lexical forms retain distinct occurrences
+PASS Exact focus occurrence 1
+PASS Exact focus occurrence 7
+PASS Exact focus occurrence 10
+MIXED statuses=Resolved,Unresolved,Resolved finite=2
+PASS Unsupported middle span does not poison its neighbors
+PASS Unchanged production phonemizer output
+BINDINGS bound=16 unbound=0 covered=55/70
+PASS Coordination hypotheses remain inside their source span
+PASS Qualified supplements realized in separate sentences
+PASS Separate actual qualification referents
+PASS Apposition withdrawal reaches focus
+PASS Discourse marker remains available after unrelated revocation
+PASS Both host subjects remain valid
+DIAGNOSTIC text=Dr. Smith bought the book. She left. spans=2 status=Unresolved,Resolved finite=1 complete=True ms=7.4596
+PASS Unchanged production phonemizer output
+BINDINGS bound=10 unbound=0 covered=31/39
+PASS Suppressed abbreviation stop stays within source span
+DIAGNOSTIC text=She paid $5. The dog ran. spans=2 status=Unresolved,Resolved finite=1 complete=True ms=9.5525
+PASS Unchanged production phonemizer output
+BINDINGS bound=8 unbound=0 covered=30/37
+DIAGNOSTIC text=The dog ran. the cat waited. spans=2 status=Resolved,Resolved finite=2 complete=True ms=10.9825
+PASS Unchanged production phonemizer output
+BINDINGS bound=8 unbound=0 covered=24/31
+PASS Emitted stop separates lowercase sentence start
+DIAGNOSTIC text=The man who bought the book left. spans=1 status=Unresolved finite=0 complete=True ms=6.3398
+PASS Unchanged production phonemizer output
+BINDINGS bound=8 unbound=0 covered=25/32
+DIAGNOSTIC text=She bought the book and sold the car. spans=1 status=Unresolved finite=0 complete=True ms=6.6582
+PASS Unchanged production phonemizer output
+BINDINGS bound=9 unbound=0 covered=26/34

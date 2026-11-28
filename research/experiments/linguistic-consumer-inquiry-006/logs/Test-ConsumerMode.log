@@ -1,0 +1,2 @@
+PASS same already-loaded driver; symbol parity; no reference checkpoint; source focus=not UTF16=10..13 phoneSymbols=8..11 relations=2
+COLD composition_ms=9907.7978; warm composition/attention/disposal median_ms=10.8213 n=30; model file present=True
