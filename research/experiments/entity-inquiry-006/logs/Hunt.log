@@ -1,0 +1,14 @@
+Projection verification: both tensor layouts, source identity and population moments passed
+Admission controls: target leakage, pseudoreplication, and duplicate-root family alias rejected
+
+Synthetic        : True
+TotalPatterns    : 11
+AdmittedOrNom    : 4
+Demoted          : 3
+LoweredDelegates : 4
+ExternalDelegate : 1
+DormantReveries  : 6
+Capabilities     : 1
+
+
+PSNL roundtrip verified: patterns=11, reveries=6, cases=546, judgments=25

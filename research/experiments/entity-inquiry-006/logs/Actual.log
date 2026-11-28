@@ -1,0 +1,7 @@
+expectation pairs=72 exact=16 mismatch=56 typed_referent_loss=0 causal_promotions=0
+graphs=144 ambiguous=144 retained_bindings=288 empty_bindings=0 source_references=PASS
+budget_control=PASS partial_binding_retained=1 not_unique=True
+proposal_control=PASS separate_mutations=2 admitted=0
+dy transport: comparisons=144 differing_predictions=116 indistinguishable=28 unique_supported=5 both_supported=6 neither_supported=133 supported_bindings=17 contradicted_bindings=271
+retained_pairs=20 retained_bindings=288 causal_responsibility=Unproved reliance=Insufficient
+checkpoint SHA256=5900A8B4244583CC04F2C1CCB676F6B224540FFD3ED9E6D560D55A16766EE206

@@ -1,0 +1,7 @@
+ordinary replay: rows=144 features=InputAttribute,InputTile,OutputAttribute,OutputTile contradictions=0 title_correct=0 title_unknown=20
+multi-graph: groups_visited=56 original_attributions=112 typed_references=112 root_candidates=28 kept=1 deferred=27 rejected=0
+refinement: evaluated=28 local_admissions=1 contradictions=0 features=InputX+OutputTile replay=InputX+OutputTile
+title support: correct=0 wrong=0 unknown=20 ambiguous=0
+causal_responsibility=Unproved prior=Insufficient
+literal-key transition: frame150_support_on_154 correct=0 wrong=0 unknown=72
+observed coordinate control: pairs=16 stable_dx=16 stable_dy=16 changes=InputAttribute:0,InputTile:16,InputX:0,InputY:0,OutputAttribute:0,OutputTile:16,OutputY:0 admitted=0

@@ -1,0 +1,7 @@
+GATE_UNSEEN_ANALOGICAL_SEARCH=PASS; Checks=13
+CallPath=Invoke-PerceptRefine -> prediction justification -> surprise attribution -> stored analogy -> existing admission -> retained provenance
+FreshCandidateEvaluations=3
+ExperiencedCandidateEvaluations=1
+AfterRemovalCandidateEvaluations=3
+IndependentHeldOutAdmission=PASS; FalseAnalogy=Rejected; Replay=PASS
+Scope=Integrated ordinary refinement on synthetic unseen families; pronunciation accuracy remains unmeasured

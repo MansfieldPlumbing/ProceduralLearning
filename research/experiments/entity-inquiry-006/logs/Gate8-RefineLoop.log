@@ -1,0 +1,8 @@
+--- Gate 8: Counterexample-Guided Refine Loop (mechanics only) ---
+  Synthetic Case: mechanics only
+  Initial Contradictions: 1
+  Exhaustive Optimum Contradictions: 0
+  Refine Loop Contradictions: 0
+  Store Replayed Features: Direction, X
+  Store Provenance Nodes: 3 (Kept: 2, Rejected: 1)
+GATE8_REFINE_LOOP: InitialContradictions=1, FinalContradictions=0, OptimumContradictions=0, KeptPercepts=Direction, ProvenanceNodes=3, RejectedTransitions=1

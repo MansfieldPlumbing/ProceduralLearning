@@ -1,0 +1,3 @@
+SameContextCandidateEvaluations=2 -> 1
+GATE_INFERENCE_CONTRACT=PASS; Checks=27
+Scope=Expectation provenance and relation retrieval; synthetic schema fixtures; no domain correctness claim

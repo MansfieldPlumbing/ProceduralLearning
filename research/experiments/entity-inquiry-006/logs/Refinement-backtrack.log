@@ -1,0 +1,8 @@
+ordinary replay: rows=144 features=InputAttribute,InputTile,OutputAttribute,OutputTile contradictions=0 title_correct=0 title_unknown=20
+DEBUG groups=112 graphWitnesses=224 refs=224 attributions=112 rootDeps=28
+[31;1mException: [0m/mnt/data/faculty-correction/experiment/Test-ActualAlternatives.ps1:34
+[36;1mLine |[0m
+[36;1m[36;1m  34 | [0m … t([bool]$Condition,[string]$Message){if(!$Condition){[36;1mthrow $Message[0m}}
+[36;1m     | [31;1m                                                        ~~~~~~~~~~~~~~[0m
+[36;1m[31;1m[31;1m[36;1m     | [31;1mCompeting attributed graphs not all visited[0m
+[36;1m[31;1m[31;1m[36;1m[31;1m[0m

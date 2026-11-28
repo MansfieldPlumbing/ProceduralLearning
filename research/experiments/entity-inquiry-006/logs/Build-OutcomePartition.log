@@ -1,0 +1,15 @@
+
+[32;1mOutputPath      : [0m/mnt/data/faculty-correction/experiment/PerceptOutcomePartiti
+                  on.dll
+[32;1mLength          : [0m2560
+[32;1mSHA256          : [0mE11BA85E32459727D0DE5951EC8BE089C8270AF4F3D96C3E25512A06DBF34
+                  A20
+[32;1mClassName       : [0mPerceptOutcomePartition
+[32;1mClasses         : [0m{PerceptOutcomePartition}
+[32;1mHelpers         : [0m{}
+[32;1mEmittedMethods  : [0m{Partition}
+[32;1mDeterministic   : [0mTrue
+[32;1mEntryPoint      : [0m
+[32;1mRuntimeConfig   : [0m
+[32;1mApplicationIcon : [0m
+
