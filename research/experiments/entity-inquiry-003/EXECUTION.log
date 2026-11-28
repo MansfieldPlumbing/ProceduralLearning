@@ -1,0 +1,20 @@
+PowerShell 7.7.0 / .NET 11.0.0
+
+=== Test-Fingerprint.ps1 ===
+nonzero=0 colors=1 checksum=0000000000000000 SHA256=0693F6BFA2117A9B14F9CECA13D3A5611DE5DCA226BF999F20A7F615FBD08DFF
+nonzero=61440 colors=1 checksum=0000000000000000 SHA256=351D9322ED12156CB57AFC85A1DCAA14A49ABD7DE283D9F7DD8C9E0A3560272C
+nonzero=2 colors=2 checksum=0000000000000000 SHA256=B73553099320119B8EB49B565DF8A0C7FA72555F69E99C259EBC56A631A5BD83
+nonzero=60480 colors=64 checksum=0000000000000000 SHA256=FCC3D304AD0BEE159939E7EECC5519F33EF8258EA4F135F43E1BF73CE6FBB172
+EXIT=0
+
+=== Test-RetainedAttribution.ps1 ===
+case=fixture/5 predicted=115 actual=115 mismatch=False implicated=0 edges=0 typedPatternRetained=False typedCaseRetained=False causal=Unproved
+case=fixture/6 predicted=52 actual=142 mismatch=True implicated=1 edges=1 typedPatternRetained=False typedCaseRetained=False causal=Unproved
+pattern=e3458abd-e4b9-4967-9b0b-d4c39d6ccc97 reliance=Insufficient discovery=4 reveries=1
+EXIT=0
+
+=== Executed input SHA256 ===
+33a30b7e5ecf74925a188e19f1f8fc5f9aeb13ea5d8399ebef5997014d344ace  PSNES.ps1 (retained inquiry 001 renderer, checksum method matches current source)
+b16f1f76735bc9e6b89980b3bae412867f37fcdbd0d49040042a90a3d3fea3f6  Rejected.ps1 (retained inquiry 001)
+96bf85e85d78776d7a01b276491c51835e027cd25852a45b08c5feaf0c9f6983  Invoke-StudentPerceptHunt.ps1
+220a6ea4c74e9ecd83bc28c19c4470ade4869763284307d207ceec5a8679eaf7  Expectations.ps1 (Drive PSPerception, extension restored from .bin)
