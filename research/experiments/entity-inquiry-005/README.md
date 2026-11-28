@@ -1,0 +1,21 @@
+# Entity inquiry 005 — admission, menu-transition evidence and relational limits
+
+Archive source: https://drive.google.com/file/d/1bXp7QR9Ne2oNung_OwZtRO-gNQn1kWdH/view
+Expected SHA-256: 9F092916DD4848AD92610F220EE014E13ADFF802046CEE13BDCE1B3343193DAE (verified). Place its extracted five members under data/. Do not distribute the original ROM or payload publicly. The corpus itself is not duplicated here. Manifest reports PsnesCommit=180cafb, which differs from the reported f9d66f3 compiled acquisition revision. Exact compiled source identity remains to be clarified upstream.
+
+PowerShell 7.7.0/.NET 11.0.0. Reader-base.ps1 is the retained Inquiry 004 class and reader; Read-PsnesObservations.ps1 then overrides the reader with the exact d990103 source (Git blob 15fe68d22d03ee3a7d269839d0c93a9f3ae368c4). The original NesObservation type is loaded without executing an emulator. The runtime itself is not included. Run from this directory:
+
+```
+pwsh -NoProfile -File Admit.ps1
+pwsh -NoProfile -File InspectSlots.ps1
+pwsh -NoProfile -File Probe.ps1
+pwsh -NoProfile -File Probe.ps1 -Restore
+```
+
+Admit independently checks all hashes, file lengths, magic, counts, per-record indices, fixed buffers and provenance counts. Branch A all 23 fields equal across 40 frames; frame 240 branch B differs by 22785 pixels. Primary 119 visible frames, 31 uniform, 16 framebuffer changes, 14 OAM changes. The source is authentic emulator observation but visually the corpus remains at selection/title screens; no active in-level gameplay established. The optional View.ps1 writes diagnostic grayscale palette-index PGM images (not NES RGB color); inspect primary 150, 260, 299, branch B 240 and withheld 239. No screenshots or raw payload included in this evidence bundle.
+
+Probe uses the unchanged Hunt and PSPerception sources. The one primary trajectory is a single independent block; no new pattern is nominated. First attempt using the frame array itself as dictionary owner encountered PowerShell array-index semantics in the existing assertion; using the source FileInfo as the actual owner resolved this without modifying Hunt. The earlier Insufficient offset hypothesis is restored from prior/Rejected.ps1 and used as a diagnostic only; all compatible pairs and two-disjoint-edge graphs are enumerated at primary frames 150 and 258. These pair and graph enumeration rules are authored experimental instruments; they are not acquired entity classifications. PixelSource winner slots qualify which OAM coordinates are inspected, but end-of-frame OAM is not a time-synchronized per-pixel fetch record. The original frame references and candidate pattern are retained in SlotPairWitness objects; the existing expectation API discards both in its symbolic projection. All 144 two-edge graph comparisons return Ambiguous with empty bindings. No equivalence asserted.
+
+The unmodified PSPerception default refinement replay consumes 144 observed pair displacements from primary 150 and 154 (actual X output minus X input, not temporal motion). Input X, input/output Y, tile and attribute fields are available; output X is withheld from represented state. No authored relationship graph is supplied to the refiner. Existing calibration reaches zero in-sample contradictions through four raw feature admissions. These are PSPerception-local kept mutations, not Student/Learned Assembly admissions. Restore reopens the actual source, deterministically reruns the primary experiment, and compares frozen feature and coordinate receipts before inspecting withheld. All 20 retained alternatives resolve to live typed original frame objects. This is reconstructible evidence, not persisted executable Learned Assembly competence. Frozen support is calculated from primary only, with no withheld adaptation; title frame258 has zero coverage over 20 observed directed pairs; withheld 4824 correct, 1656 unknown, 0 wrong on supported pairs out of 6480 repeated pairs. No independent transfer or persistent entity identity established. Same-root replays are not distinct evidence families. Prior rejected pattern remains Insufficient. No production source or PSC compilation changed.
+
+PSNES issue: https://github.com/MansfieldPlumbing/PSNES/issues/1#issuecomment-7232144948

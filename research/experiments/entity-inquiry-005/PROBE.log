@@ -1,0 +1,6 @@
+Hunt actual primary: cases=119 axes=26 independent-blocks=1 candidates=0 typedReferent=NesObservation
+prior=e3458abd-e4b9-4967-9b0b-d4c39d6ccc97 reliance=Insufficient frame150_pairs=16 frame258_pairs=4 disjoint_graphs=72,2
+analogical comparisons=144 ambiguous=144 empty_bindings=144 matched=0
+actual expectation pairs=72 exact=16 mismatch=56 attributed=56 typed_referent_dropped=72
+refine rows=144 candidates=4 admissions=4 contradictions=0 features=InputAttribute,InputTile,OutputAttribute,OutputTile replay=InputAttribute,InputTile,OutputAttribute,OutputTile
+retained=20 alternatives SHA256=7DDFA5FDFD6840611B814EE1A33BEA3504EDC5E1B92C4CACCD0188C0D522E703

@@ -1,0 +1,9 @@
+Hunt actual primary: cases=119 axes=26 independent-blocks=1 candidates=0 typedReferent=NesObservation
+prior=e3458abd-e4b9-4967-9b0b-d4c39d6ccc97 reliance=Insufficient frame150_pairs=16 frame258_pairs=4 disjoint_graphs=72,2
+analogical comparisons=144 ambiguous=144 empty_bindings=144 matched=0
+actual expectation pairs=72 exact=16 mismatch=56 attributed=56 typed_referent_dropped=72
+refine rows=144 candidates=4 admissions=4 contradictions=0 features=InputAttribute,InputTile,OutputAttribute,OutputTile replay=InputAttribute,InputTile,OutputAttribute,OutputTile
+restoration=PASS alternatives=20 typed_source_reconnected=20
+frozen support title-frame258 correct=0 wrong=0 unknown=20 ambiguous=0 keys=144
+withheld frames=90 uniform=0 sprite_frames=90 compatible_pairs=1440 compatible_frames=90 max_pairs=16 independent_families=1 (shared power-on prefix)
+frozen support withheld correct=4824 wrong=0 unknown=1656 ambiguous=0 keys=144
