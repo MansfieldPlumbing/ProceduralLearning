@@ -1,0 +1,5 @@
+valid typed record=PASS; bytes=313694
+trailing: ACCEPTED count=1 source-length=61440 bytes=313695
+negative-provenance-length: ACCEPTED count=1 source-length=null bytes=67934
+one-pixel-provenance: ACCEPTED count=1 source-length=1 bytes=67938
+truncated-provenance: REJECTED MethodInvocationException
