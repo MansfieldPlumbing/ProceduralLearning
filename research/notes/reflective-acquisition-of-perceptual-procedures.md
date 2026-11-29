@@ -1,0 +1,65 @@
+# Reflective acquisition of perceptual procedures: a privileged pass before forgetting
+
+2026-11-29. Research note from the discussion of Student, PSC, QuickPS and PSR. Not an admitted competency, replacement architecture, implementation mandate, or novelty claim.
+
+## Thesis
+
+An observer should acquire not only knowledge of relationships but new executable procedures for noticing them in subsequent experience. Knowledge should be directly inspectable: its referents, conditions of applicability, observations, deductions, alternatives, dependencies, and actual executable realization should be available without asking an opaque predictor to generate an explanation.
+
+The proposed "hoarder" disposition is a deliberate reluctance to discard observations for which the current observer could find no relevance. **Before such evidence leaves active consideration, give it one privileged, first-class opportunity to be understood differently.** The privilege is attention and opportunity for inquiry, not credibility, guaranteed retention, or a presumption that every coincidence is meaningful. An observation may be irrelevant, or the observer may lack the concept necessary to recognize its relevance. These are different epistemic states.
+
+This is not just ordinary replay. Repeating an old observation through unchanged representational machinery may merely reproduce the old failure. The privileged pass can interrogate what the observer now knows, reconsider prior associations or missing relations, nominate new measurements or compose an executable recognition procedure. It may revisit the evidence in light of a changed knowledge graph. It must be able to conclude that nothing is established.
+
+## Why this belongs in Student now
+
+The [research mandate](https://github.com/MansfieldPlumbing/ProceduralLearning/blob/0cc02c2f76a8a90279fea2e9c36acd5b0a352fe0/README.md) requires a consequential capability unavailable before experience, acquired through experience, persisted and applied independently. It expressly distinguishes acquisition from selecting or replaying authored behavior.
+
+[Entity inquiry 006](https://github.com/MansfieldPlumbing/ProceduralLearning/blob/0cc02c2f76a8a90279fea2e9c36acd5b0a352fe0/research/experiments/entity-inquiry-006/README.md) documents the representational bottleneck unusually clearly:
+
+- Ordinary literal-feature refinement reaches zero contradictions on spent menu evidence yet has 0/20 support on title frame 258; a frame-150-only support table has 0/72 support on frame 154.
+- Sixteen compatible pairs preserve measured dx/dy at matching OAM slots while input and output tile values both change. This is a nomination for investigating relational representation, not proof of persistent identity or an admitted invariant.
+- 144 ambiguous comparisons retain 288 binding maps; 116 distinguishable comparisons can nominate a measurement without reading its actual outcome. Many alternatives fail even that first measurement. None is thereby a proved semantic entity.
+- The report explicitly calls for relation-bearing features or operations instead of only adding literal attributes. Graph roles currently refer to observation coordinates rather than directly applicable feature names.
+
+The [shared PSPerception faculty at 1d2a531](https://github.com/MansfieldPlumbing/PSPerception/blob/1d2a5311776c2b5fd9086eea9d8fdb2eb9744dd6/docs/COMPETING-EXPECTATIONS.md) already retains original witness references, competing role/edge maps, surprise attribution, mutation nominations, deferred alternatives, ancestry and discriminating expectations. Reuse and inspect those seams; do not create a second learning architecture or presume a new store is needed. The actual deficiency to investigate is the transition from a retained relation or deduction to an operational recognition procedure, and the opportunity to discover it before a currently unassociated observation is relegated.
+
+The [World 1-1 transfer preflight](https://github.com/MansfieldPlumbing/ProceduralLearning/blob/0cc02c2f76a8a90279fea2e9c36acd5b0a352fe0/research/experiments/entity-inquiry-006/WORLD11-TRANSFER.md) did not admit the new gameplay corpus; do not reinterpret the spent menu observations as independent gameplay evidence.
+
+## Proposed acquisition semantics
+
+1. Ordinary perception retains typed original evidence and associates it where justified. Unsupported, unexplained, ambiguous, contradicted and redundant are distinct statuses. Lack of an applicable observer is not a negative observation.
+2. At an actual retirement/eviction decision for unassociated or unresolved evidence, provision a bounded privileged inquiry pass before releasing active attention. Consult existing evidence, current types, relationships, live alternatives and changes since the earlier appraisal. Let evidence without an existing prediction participate, not just high-error samples. Use existing Reverie/refinement/inquiry machinery wherever it provides the necessary behavior.
+3. Reflectively derive necessary consequences of established premises; nominate abductive explanations and inductive generalizations separately. Prefer a measurement where alternatives make different predictions. A new relationship may make an old observation meaningful, but it does not retroactively make it independent evidence.
+4. Compose a candidate procedure from available typed operations and reflectively resolved contracts: a relation-valued measurement, recognizer or conditional observation request. Record its construction and source dependencies. The system must nominate the composition; the researcher may supply general reasoning/measurement primitives and qualification controls, not the answer disguised as a new faculty.
+5. Keep a candidate distinct from admitted knowledge. Exercise it on new evidence; preserve abstention, competing interpretations, contradictions and causal uncertainty. A useful procedure can recognize, request a measurement, or predict a discriminating observation. Do not require it to produce a classification for every input.
+6. When warranted, retain the new procedure and its provenance as a reusable typed representation. It should participate in future perception without repeating the original inquiry. PSC can realize an acquired procedure as IL/managed assembly and eventually a qualified native realization; compilation is a deployment step, not evidence of acquisition. NativeAOT does not by itself allow arbitrary runtime assembly loading or synthesis. Do not claim post-ILC runtime facilities before they exist.
+7. Revisit applicability as premises or evidence change. Separate epistemic withdrawal, live executable lifetime, and physical evidence retention. Do not destroy original evidence because a derived interpretation failed. Reclaim resources only when dependency and lease contracts permit it. Retain a disposition receipt for the privileged pass even if the evidence is archived or no candidate survives.
+
+A bounded pass is essential: no unending privilege, indiscriminate retention, perpetual retry on identical knowledge, or promotion of random correlations. Reconsideration following relevant knowledge changes is different from repeatedly spending the same budget on unchanged evidence. Preserve pinned historical evidence and required private-source boundaries. "Forgetting" here initially means removal from active inquiry, not deletion of original research records. The implementation of budgets, eligibility, scheduling and persistence should be decided from actual existing faculty capabilities rather than prescribed as new classes.
+
+## Qualification questions
+
+The important result is not merely a better fit or a greater count of rules. Can the same observer, under the same authored faculties, encounter a new experience and execute an acquired observational procedure which was demonstrably unavailable before the acquisition? Can it explain its actual dependency chain, restore the procedure and operate independently without rescanning the training set?
+
+For the hoarder disposition specifically, compare equal-budget ordinary inquiry/replay to the privileged reconsideration path. Preserve an initially unassociated observation, show what relevant knowledge changed or what new structural relation the last pass nominated, and distinguish the resulting candidate from a simple rerun. Include an irrelevant or deceptive observation that does not justify a new procedure. No repeated frames, same-root branches, or reappraised old observations count as independent confirmation. Preserve before/after inventories and actual invocation receipts, counterexamples, unknowns and dependency withdrawal. Do not retrofit the known dx/dy example into an authored recognizer and call that acquisition. It is a useful diagnostic witness only.
+
+Do not start a new synthetic domain or divert the ongoing work merely to demonstrate this note. First inspect the current shared faculty and existing qualified evidence. The next independent evidence must meet existing admission requirements. Apply the same acquisition principle to acoustics and entity inquiry where warranted; no separate domain-specific developmental mechanism. Continue standard Kokoroku front end until independent Student acoustic competence supports replacement.
+
+## Relevant prior art and distinctions
+
+- [R. S. Michalski, A Theory and Methodology of Inductive Learning (1983)](https://doi.org/10.1016/0004-3702%2883%2990016-4) and [Constructive Inductive Logic Programming (1993)](https://ijcai.org/proceedings/1993/142): constructive induction/predicate invention expands the representational vocabulary. Directly relevant to Student's literal-feature bottleneck.
+- [Soar: Procedural Knowledge Learning](https://soar.eecs.umich.edu/soar_manual/04_ProceduralKnowledgeLearning/): impasse-driven chunking compiles experience-dependent reasoning into reusable production rules. An important precedent for deduction becoming recognition; investigate how its explanations generalize and how overgeneralization is controlled.
+- [Schank et al., Creativity and Learning in a Case-Based Explainer](https://www.sciencedirect.com/science/article/pii/0004370289900532): reusable explanation patterns and case-based reasoning; failures can reveal gaps in knowledge.
+- [Doyle, A Truth Maintenance System (1979)](https://dspace.mit.edu/entities/publication/5377b306-4ecc-4687-b1f5-78cbb4a0543a): dependency-directed revision and recorded reasons for beliefs. Relevant to withdrawal of acquired applicability, not a substitute for resource collection.
+- [Ellis et al., DreamCoder (2021)](https://arxiv.org/abs/2006.08381): learns reusable program abstractions and a search policy from experience; a close precedent for learned executable knowledge. Not a mandate to adopt neural search or its scalar compression objective.
+- [Prioritized Experience Replay (2015/2016)](https://arxiv.org/abs/1511.05952) and [Hindsight Experience Replay (2017)](https://arxiv.org/abs/1707.01495): revisit informative past transitions or reinterpret them under alternative goals. The proposed privileged pass differs in trigger (impending retirement of unresolved evidence), purpose (possible invention of a missing observation procedure), explicit dependencies and outcome (may remain unresolved). Do not infer novelty from that distinction.
+- [Elements of episodic memory: insights from artificial agents (2024)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11449156/): episodic retrieval and consolidation, including replay. Relevant to preserving experience independently of its first interpretation.
+- [Opportunistic Planning: Being Reminded of Pending Goals (1997)](https://pubmed.ncbi.nlm.nih.gov/9325008/): prospective recognition of opportunities for unresolved goals; related to retaining abstract triggers for subsequent observation.
+
+The individual ideas have substantial precedent. The proposed integration is an inspectable typed observer which treats imminent loss of unexplained evidence as an opportunity for constructive induction and acquires executable perceptual procedures from its own reasoning. Whether this resolves Student's bottleneck remains unknown.
+
+## Spatial analogy, not an additional research mandate
+
+PSR/QuickPS discussion suggested GPU-resident authoritative geometry, retained occlusion tiles, learned directional representations and cheap type-conditioned presentation hypotheses realized through Direct2D/DirectComposition. If a hypothesis cannot be justified, authoritative evaluation remains necessary. Type identity can compress a representation by exploiting shared structure; it does not automatically establish truth. The relevant common principle is acquisition of inspectable, reusable procedures that change what the observer can notice and how much computation is required. Student remains the research subject; no graphics dependency or implementation diversion is requested.
+
+Repository context inspected at 0cc02c2f76a8a90279fea2e9c36acd5b0a352fe0. Literature reviewed 2026-11-29. No new executable tests, developmental capability, source changes, or evidence admission claimed.
