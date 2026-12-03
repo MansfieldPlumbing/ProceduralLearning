@@ -1,0 +1,13 @@
+transfer-0-False.tsv V2 parity=True
+transfer-0-False.tsv V3 parity=True
+transfer-0-False.tsv V4 parity=True
+transfer-0-True.tsv V2 parity=True
+transfer-0-True.tsv V3 parity=True
+transfer-0-True.tsv V4 parity=True
+transfer-1-False.tsv V2 parity=True
+transfer-1-False.tsv V3 parity=True
+transfer-1-False.tsv V4 parity=True
+transfer-1-True.tsv V2 parity=True
+transfer-1-True.tsv V3 parity=True
+transfer-1-True.tsv V4 parity=True
+Independent hardware predictions: 12/12 (two distinct inputs, two scheduling modes)
