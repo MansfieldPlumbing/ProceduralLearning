@@ -1,0 +1,7 @@
+# HMX placement inquiry
+
+Raw evidence bundle PSC-HMX-Crouton-Continuity-20261202.zip: SHA-256 8dacf6b9b327758ecf81369a182a9f1ac638bf4e0bd5e2edcde4125c0e71a878, retained in [Drive](https://drive.google.com/file/d/1ZGGTS4H61DKsUVvEDsROg5wVpZQtph0Q/view). Replayed both groups of Compare-Continuity.ps1 in PowerShell 7.7; all 11 output comparisons and three resident baseline digest receipts match. Historical fixture only, not a throughput measurement.
+
+[Prospective inquiry archive](Hmx-Placement-Prospective-20261202.zip), SHA-256 e790d5e785e98a37b9b9e023d9cb6bbce611cd9e2ef872a907ddb2c8e0ef3ced, includes typed hypotheses, existing PSPerception partition projection, execution log, replayed sweep summary, and predictions frozen before new observations. Of 32 researcher-authored hypotheses, 24 survive; 125 placements discriminate. Suffix-only placement confounds count and address membership. The selector nominated equal-count first-eight versus last-eight placements, partitioning the remaining alternatives into groups of 4, 8, 8, 4. Threshold >344 cycles is an authored classification, not acquired physical law. The alternatives are nonexhaustive; do not equate membership with bank conflict.
+
+Hold total work, number of segment setups, input bytes and address construction constant; compare full region timing as well as bracketed handoff timing. No new device result or canonical PSC/Student edit. Retain raw failures and abstain if evidence is unstable. See archive README.
