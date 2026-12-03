@@ -29,4 +29,4 @@ Preserve reproducible checkpoints and negative results. Report what actually exe
 
 ## Status
 
-Research repository initialized. Runtime recovery, baseline reproduction, and acquisition-path investigation are outstanding. No new developmental capability is claimed.
+The baseline and retained experiments remain under investigation. The [December 2 Hexagon HVX inquiry](research/experiments/hexagon-hvx-inquiry-20261202/README.md) records a bounded live hardware inquiry, hypothesis discrimination, and PSC realization. Candidate families and code specialization were researcher-authored; independent held-out transfer and autonomous acquisition remain outstanding. No general developmental competence is claimed.
