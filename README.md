@@ -4,6 +4,25 @@ Experimental research into developmental intelligence through experience, repres
 
 **Student** is the developing agent under investigation. Expressive speech is its first substantial experimental application, not the definition of the architecture.
 
+## Current direction — 2026-12-03
+
+PSC consolidation is the primary engineering campaign; Student is an independent, opportunistic research track, not its prerequisite. Acquire Kokoroku's reusable computational infrastructure into canonical PSC.ps1 under [PSC engineering requirements](https://github.com/MansfieldPlumbing/PSC/blob/main/AGENTS.md), then proceed directly to the remaining Pwsh mechanisms and Android bindings. Inventory every tracked donor source and every distinct mechanism; record acquired, already equivalent, outstanding, application-owned or obsolete with evidence. Report file and kernel coverage separately; a scratch witness is not canonical acquisition. Prioritize stock/layer-first and depth-first generator paths, all CPU implementations, ARM64/NEON and x86/AVX, scalar/HVX/HMX emission and lowering, boundary detection, numerical and spectral operations, memory, scheduling, transport and verification. Preserve donor behavior and receipts, reconcile duplication, and deliver an operational kernel authoring-to-execution surface. Keep speech-specific semantics and weights downstream. Do not gate this campaign on another Student experiment.
+
+Kokoroku needs a usable end-to-end experimental facade, not only component witnesses. Audit what Student actually implements and what works on independent inputs; distinguish retained captures, authored controls, acquired behavior, and genuinely executable replacement of stock computation. Expose text-to-audio experiments through a coherent entry point with explicit knobs for phonemization, duration, pitch, N, conditioning, front-end choice, retained decoder/acoustic paths, generator schedules, seed, voice and output. Expose only supported controls as available; report unsupported paths honestly. Permit direct listening, controlled A/B comparisons, timings per boundary and provenance, without requiring the owner to reconstruct research harnesses. A stock reference is a comparison arm, never an undisclosed Student fallback. The near-term Student objective is inexpensive linguistic/prosodic control; a procedurally intelligent optimizer/model compiler is a long-horizon opportunity, not a dependency.
+
+## Grade 9 foundational curriculum
+
+Acquire broad batches of information-dense, human-organized sources into typed identity-bearing objects (an object knowledge base, or KB), extending existing source inventory, text evidence, percept and binding machinery. Student inherits SMA numeric parsing, conversions, arithmetic, PSC semantic/executable faculties and mature algorithms. Do not rediscover FFT, arithmetic, classical vision or other established machinery; acquire when, why and how to compose it.
+
+- Lexical: supplied Oxford Basic American Dictionary (2011), preserving senses, pronunciations, syllables, grammar, inflection, countability, definitions, examples, idioms, domains and cross-references; integrate existing WordNet and grammar evidence. Keep copyrighted material private unless redistribution is authorized.
+- Reference: almanacs, atlases/gazetteers, baby-name lists, structured science references; prefer open/public-domain downloads, pin edition and license.
+- Mathematics: arithmetic, algebra, geometry and physical science textbooks, worked examples, exercises and withheld solutions. Use existing structured markup (e.g. OpenStax) rather than needless PDF reconstruction. Use SMA/PSC operations rather than rebuilding a numerical runtime.
+- Visual: rendered equation/source pairs, binary ink masks, handwriting, diagrams and spatial grammar. Inherit connected components, run lengths, contours, deskewing, geometry and correlation/FFT. Evaluate authentic independent images as well as synthetic examples.
+- Audio: rhythm, pitch, envelope, phonetic sequence and spectra are alternative projections of an event. SongTapper-like rhythmic recognition and nonlexical prosody motivate studying invariants across representations and the minimum information needed for expressive realization, not wholesale prediction of opaque tensors.
+- Technical, longer horizon: source ASTs, Git ancestry, manuals, benchmark receipts and existing primitives. Prioritize October 21–28 depth-first and November 19–20 throughput campaigns. Withhold later interventions/results to examine prediction and generalization; new experiments resolve genuinely missing or conflicting evidence.
+
+Batch acquisition broadly; retain typed referents, provenance, alternatives and revision relationships. Attempt held-out exercises in bulk, diagnose recurring semantic failure classes, and refine only where evidence establishes a need. Distinguish authored faculties, transmitted knowledge, observations and acquired executable competencies. Grade 9 is a target, not a demonstrated capability. No new research project should displace the PSC consolidation campaign.
+
 ## Research mandate
 
 Determine why the existing Student implementation has not yet demonstrated the intended developmental competence. Investigate the actual implementation and retained evidence before deciding whether existing mechanisms require correction, extension, or replacement.
@@ -17,7 +36,7 @@ The initial experimental objective is to demonstrate a consequential competency 
 - [PSC](https://github.com/MansfieldPlumbing/PSC) — typed semantic and executable faculties, compilation, and runtime realization.
 - [Kokoroku](https://github.com/MansfieldPlumbing/Kokoroku) — the acoustic instrument, generator and tail, physical execution and hardware qualification.
 
-Develop these projects concurrently. Use actual typed PowerShell/CoreCLR execution and PSC faculties wherever appropriate. Do not replace Student experiments with Python simulations. ALBERT, predictor, text encoder and neural decoder remain outside the target Student execution path, including transitional fallbacks. Historical captures remain evidence.
+Develop the primary engineering campaign in PSC independently of opportunistic Student research. Use actual typed PowerShell/CoreCLR execution and PSC faculties wherever appropriate. Do not replace Student experiments with Python simulations. ALBERT and predictor elimination remains an objective; retain necessary acoustic transformations at an evidence-supported boundary rather than treating the original decoder as indivisible. Stock inference may be exposed as an explicit experimental reference, never a hidden fallback. Historical captures remain evidence.
 
 ## Research continuity
 
