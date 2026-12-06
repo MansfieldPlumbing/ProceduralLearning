@@ -1,5 +1,17 @@
 # ProceduralLearning — agent guidance
 
+## Preface — Plato's cave
+
+In Plato's allegory, prisoners mistake shadows cast upon a wall for the world itself. Their limitation is not a shortage of shadows, but a fixed position from which to observe them. Leaving the cave changes what can be perceived and understood.
+
+Treat every representation as a perspective, not the totality of its referent. Source code, instructions, execution traces, language, measurements and classifications may be different projections of the same underlying phenomenon. A relationship invisible in one arrangement may be apparent in another. No representation, including our own, is privileged merely because it is familiar.
+
+Before asking what to search for, change the perspective. Introduce independent axes; examine three or more dimensions where the evidence warrants them rather than defaulting to pairs or vectors. Rotate, displace, align and intercalate entire families of observations, independently or together. Seek what persists, what changes, what fails and what excels. Do not confuse a convenient projection with a complete explanation.
+
+The coordinate space itself is our investigative index. Its useful orientations may be acquired through experience. Preserve the original evidence and the transformations that make previously unseen relationships apparent. Search follows inspiration; the proving grounds determine whether the apparent relationship survives contact with independent evidence.
+
+The purpose of Student is not simply to accumulate more shadows, but to acquire new ways of seeing — and executable procedures that allow it to see differently thereafter.
+
 Read [README.md](README.md), [BASELINE.md](BASELINE.md), the [reflective acquisition note](research/notes/reflective-acquisition-of-perceptual-procedures.md), and relevant retained investigations. Later explicit owner decisions supersede stale plans. Preserve PSC's independent engineering campaign. Documentation and acquisition requests do not authorize canonical implementation changes.
 
 ## Evidence acquisition
