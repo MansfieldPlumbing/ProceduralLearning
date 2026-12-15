@@ -1,0 +1,10 @@
+[33;1mWARNING: Parameter 'NoTypeInformation' is obsolete. This parameter is obsolete and has no effect. The default behavior is to not include type information. Use -IncludeTypeInformation to include type information.[0m
+Captured 1 sˈA kˈæb əɡˈɛn . -> sˈA kˈæm əɡˈɛn . ticks=134 first=64 count=2
+Captured 2 sˈA ɹˈɪb əɡˈɛn . -> sˈA ɹˈɪm əɡˈɛn . ticks=138 first=60 count=4
+Captured 3 sˈA bˈid əɡˈɛn . -> sˈA bˈin əɡˈɛn . ticks=136 first=62 count=2
+Captured 4 sˈA bˈɪd əɡˈɛn . -> sˈA bˈɪn əɡˈɛn . ticks=138 first=62 count=4
+Captured 5 sˈA bˈæɡ əɡˈɛn . -> sˈA bˈæŋ əɡˈɛn . ticks=138 first=64 count=2
+Captured 6 sˈA ɹˈɪɡ əɡˈɛn . -> sˈA ɹˈɪŋ əɡˈɛn . ticks=136 first=60 count=2
+Captured 7 sˈA ɹˈʌb nˈW . -> sˈA ɹˈʌm nˈW . ticks=136 first=64 count=4
+Captured 8 sˈA pˈæd nˈW . -> sˈA pˈæn nˈW . ticks=138 first=66 count=4
+Captured 9 sˈA sˈæɡ nˈW . -> sˈA sˈæŋ nˈW . ticks=132 first=64 count=4

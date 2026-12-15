@@ -1,0 +1,20 @@
+Renderer loaded 1.3959346s
+Case 1 FP32 render 4107.6929 ms SNR vs same draws Infinity archive 111.270431792405
+Case 1 Q16 render 904.9299 ms SNR vs same draws 90.1879640440506 archive 90.3116468372956
+Case 1 Q8 render 808.5872 ms SNR vs same draws 43.9623204888208 archive 43.9622948323273
+Renderer loaded 1.580395s
+Case 2 FP32 render 3868.1147 ms SNR vs same draws Infinity archive 110.911283228607
+Case 2 Q16 render 935.4455 ms SNR vs same draws 90.2538259072855 archive 90.3275456414961
+Case 2 Q8 render 892.9835 ms SNR vs same draws 45.2287220168334 archive 45.2292310044619
+Case 3 FP32 render 912.0404 ms SNR vs same draws Infinity archive 111.264030892605
+Case 3 Q16 render 804.1393 ms SNR vs same draws 92.6105938165119 archive 92.6238845521596
+Case 3 Q8 render 868.5755 ms SNR vs same draws 43.0684388131365 archive 43.0682392853573
+Case 4 FP32 render 853.4207 ms SNR vs same draws Infinity archive 111.090956711955
+Case 4 Q16 render 815.8266 ms SNR vs same draws 91.3091472643809 archive 91.3295321576334
+Case 4 Q8 render 918.4096 ms SNR vs same draws 43.3681720870535 archive 43.3680839195363
+Case 5 FP32 render 717.5265 ms SNR vs same draws Infinity archive 111.348660349622
+Case 5 Q16 render 707.8042 ms SNR vs same draws 90.6065115500863 archive 90.614858190708
+Case 5 Q8 render 748.5363 ms SNR vs same draws 44.0905062037969 archive 44.090852873709
+Case 6 FP32 render 946.8233 ms SNR vs same draws Infinity archive 110.196678434694
+Case 6 Q16 render 1119.7424 ms SNR vs same draws 90.2753731656266 archive 90.315520367056
+Case 6 Q8 render 1155.5226 ms SNR vs same draws 44.7364770194917 archive 44.7362612953244

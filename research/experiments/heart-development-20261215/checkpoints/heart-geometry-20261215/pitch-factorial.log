@@ -1,0 +1,34 @@
+
+[32;1mCase[0m[32;1m Phone[0m[32;1m Token[0m[32;1m PitchArm[0m[32;1m Arm     [0m[32;1m HighBandDb[0m[32;1m CentroidHz[0m[32;1m  Rms[0m
+[32;1m----[0m [32;1m-----[0m [32;1m-----[0m [32;1m--------[0m [32;1m---     [0m [32;1m----------[0m [32;1m----------[0m [32;1m ---[0m
+   1 ð         1 Original Baseline     -30.01     331.60 0.06
+   1 θ         4 Original Baseline     -24.44     561.58 0.10
+   1 θ        13 Original Baseline     -31.14     372.76 0.02
+   1 ð         1 Original Plus         -32.23     306.98 0.06
+   1 θ         4 Original Plus         -26.51     498.36 0.10
+   1 θ        13 Original Plus         -33.27     339.80 0.02
+   1 ð         1 Original Minus        -30.03     338.73 0.06
+   1 θ         4 Original Minus        -23.09     651.42 0.10
+   1 θ        13 Original Minus        -28.77     362.91 0.02
+   1 ð         1 Unvoiced Baseline     -25.07     317.65 0.03
+   1 θ         4 Unvoiced Baseline     -21.38     500.69 0.04
+   1 θ        13 Unvoiced Baseline     -31.50     363.25 0.03
+   1 ð         1 Unvoiced Plus         -30.26     312.25 0.04
+   1 θ         4 Unvoiced Plus         -22.81     461.40 0.04
+   1 θ        13 Unvoiced Plus         -33.33     359.11 0.02
+   1 ð         1 Unvoiced Minus        -24.16     328.22 0.02
+   1 θ         4 Unvoiced Minus        -20.26     535.14 0.05
+   1 θ        13 Unvoiced Minus        -28.87     346.02 0.03
+   2 ð         1 Original Baseline     -22.64     444.44 0.04
+   2 θ         8 Original Baseline     -12.82     959.80 0.01
+   2 ð         1 Original Plus         -24.73     399.34 0.03
+   2 θ         8 Original Plus          -4.10    3817.72 0.01
+   2 ð         1 Original Minus        -22.58     441.20 0.04
+   2 θ         8 Original Minus        -12.17    1021.39 0.01
+   2 ð         1 Unvoiced Baseline     -18.69     457.74 0.02
+   2 θ         8 Unvoiced Baseline     -13.44     889.09 0.01
+   2 ð         1 Unvoiced Plus         -21.03     391.16 0.02
+   2 θ         8 Unvoiced Plus          -3.87    4105.11 0.01
+   2 ð         1 Unvoiced Minus        -18.93     541.27 0.02
+   2 θ         8 Unvoiced Minus        -11.93    1108.08 0.01
+

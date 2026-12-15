@@ -1,0 +1,7 @@
+[31;1mInvalidOperation: [0m/mnt/data/heart-phonation-20261215/Observe-StockSource.ps1:17
+[36;1mLine |[0m
+[36;1m[36;1m  17 | [0m … ($region in [36;1m@(@('Anticipation',$first-4,4),@('Closure',$first,$count)[0m …
+[36;1m     | [31;1m               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[36;1m[31;1m[31;1m[36;1m     | [31;1mMethod invocation failed because [System.Object[]] does not contain a[0m
+[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m     | [31;1mmethod named 'op_Subtraction'.[0m
+[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m[31;1m[0m

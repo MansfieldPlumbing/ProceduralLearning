@@ -1,0 +1,8 @@
+Observed 1 Oral
+[31;1mException: [0m/mnt/data/stock-oracle-20261215/host/tools/Invoke-KokoroPrecomputedDecoder.ps1:2546
+[36;1mLine |[0m
+[36;1m[36;1m2546 | [0m … ength($values)) { [36;1mthrow "Native array length mismatch: $SourcePath"[0m }
+[36;1m     | [31;1m                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[36;1m[31;1m[31;1m[36;1m     | [31;1mNative array length mismatch:[0m
+[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m     | [31;1m/mnt/data/heart-closure-20261215/output/1-F0.bin[0m
+[36;1m[31;1m[31;1m[36;1m[31;1m[36;1m[31;1m[0m

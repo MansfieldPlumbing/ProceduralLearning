@@ -1,0 +1,86 @@
+Ready (Q8) 903.9311 ms; generator-only tensor count 303
+
+[32;1mText         : [0mI can learn a new way to speak.
+[32;1mPhones       : [0mI kæn lˈɜɹn ə nˈu wˈA tʊ spˈik .
+[32;1mPrecision    : [0mQ8
+[32;1mTicks        : [0m172
+[32;1mSeconds      : [0m2.15
+[32;1mPhonemizerMs : [0m1037.391
+[32;1mScoreMs      : [0m114.4008
+[32;1mFieldMs      : [0m33.7547
+[32;1mVoiceDrawMs  : [0m248.6698
+[32;1mGeneratorMs  : [0m2703.7663
+[32;1mTotalMs      : [0m4137.9826
+[32;1mFile         : [0m/mnt/data/heart-runtime-20261215/compact-fresh/1-Q8.wav
+[32;1mHash         : [0m4BF22657088B91F2A5E49D79FEF5A2F34AD934B4B7D0FD0A9FBAC26F25BE1649
+[32;1mStatus       : [0mRendered
+[32;1mError        : [0m
+
+
+[32;1mText         : [0mThis voice belongs to no single sentence.
+[32;1mPhones       : [0mðɪs vˈYs bɪlˈɔŋz tʊ nˈO sˈɪŋɡəl sˈɛntəns .
+[32;1mPrecision    : [0mQ8
+[32;1mTicks        : [0m238
+[32;1mSeconds      : [0m2.975
+[32;1mPhonemizerMs : [0m1.9178
+[32;1mScoreMs      : [0m26.6039
+[32;1mFieldMs      : [0m9.1706
+[32;1mVoiceDrawMs  : [0m19.8527
+[32;1mGeneratorMs  : [0m1809.5388
+[32;1mTotalMs      : [0m1867.0838
+[32;1mFile         : [0m/mnt/data/heart-runtime-20261215/compact-fresh/2-Q8.wav
+[32;1mHash         : [0mD58C310B570217367207D74DC313C64A9C62399D715BDF64470AFAAC1C532B8A
+[32;1mStatus       : [0mRendered
+[32;1mError        : [0m
+
+
+[32;1mText         : [0mCan you hear me now?
+[32;1mPhones       : [0mkæn ju hˈiɹ mi nˈW ?
+[32;1mPrecision    : [0mQ8
+[32;1mTicks        : [0m124
+[32;1mSeconds      : [0m1.55
+[32;1mPhonemizerMs : [0m0.1354
+[32;1mScoreMs      : [0m7.6842
+[32;1mFieldMs      : [0m6.3088
+[32;1mVoiceDrawMs  : [0m12.0447
+[32;1mGeneratorMs  : [0m917.4968
+[32;1mTotalMs      : [0m943.6699
+[32;1mFile         : [0m/mnt/data/heart-runtime-20261215/compact-fresh/3-Q8.wav
+[32;1mHash         : [0mF493C2ECACF1A558ABE60F05B07E14102796DC4B32C2A9948C7E09A79F092FF9
+[32;1mStatus       : [0mRendered
+[32;1mError        : [0m
+
+
+[32;1mText         : [0mThe little red wagon rolled down the hill.
+[32;1mPhones       : [0mðə lˈɪɾəl ɹˈɛd wˈæɡən ɹˈOld dˈWn ðə hˈɪl .
+[32;1mPrecision    : [0mQ8
+[32;1mTicks        : [0m206
+[32;1mSeconds      : [0m2.575
+[32;1mPhonemizerMs : [0m8.4502
+[32;1mScoreMs      : [0m12.433
+[32;1mFieldMs      : [0m3.5623
+[32;1mVoiceDrawMs  : [0m21.1096
+[32;1mGeneratorMs  : [0m1255.4059
+[32;1mTotalMs      : [0m1300.961
+[32;1mFile         : [0m/mnt/data/heart-runtime-20261215/compact-fresh/4-Q8.wav
+[32;1mHash         : [0m0C7376F902C5F752C286D3095BC09EEE0C7CFE0CA60C10FC2D7E0580BAA3363B
+[32;1mStatus       : [0mRendered
+[32;1mError        : [0m
+
+
+[32;1mText         : [0mMeasure the vision carefully.
+[32;1mPhones       : [0m
+[32;1mPrecision    : [0mQ8
+[32;1mTicks        : [0m0
+[32;1mSeconds      : [0m0
+[32;1mPhonemizerMs : [0m0
+[32;1mScoreMs      : [0m0
+[32;1mFieldMs      : [0m0
+[32;1mVoiceDrawMs  : [0m0
+[32;1mGeneratorMs  : [0m0
+[32;1mTotalMs      : [0m0
+[32;1mFile         : [0m
+[32;1mHash         : [0m
+[32;1mStatus       : [0mRejected
+[32;1mError        : [0munseen P0ʒ
+

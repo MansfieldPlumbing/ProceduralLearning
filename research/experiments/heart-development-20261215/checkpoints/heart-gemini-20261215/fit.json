@@ -1,0 +1,48 @@
+{
+  "BankPath": "/mnt/data/heart-gemini-20261215/StockPilot.bin",
+  "BankSHA256": "7C36E6FEFE63CA2ECAB2881822568453A285927C20EB4DB46B53E9EDD553CFE0",
+  "TrainUtterances": 12,
+  "TrainTicks": 3972,
+  "Layers": [
+    {
+      "Depth": 0,
+      "Keys": 112
+    },
+    {
+      "Depth": 1,
+      "Keys": 274
+    },
+    {
+      "Depth": 2,
+      "Keys": 112
+    },
+    {
+      "Depth": 3,
+      "Keys": 114
+    },
+    {
+      "Depth": 4,
+      "Keys": 22
+    },
+    {
+      "Depth": 5,
+      "Keys": 20
+    },
+    {
+      "Depth": 6,
+      "Keys": 350
+    },
+    {
+      "Depth": 7,
+      "Keys": 364
+    },
+    {
+      "Depth": 8,
+      "Keys": 538
+    },
+    {
+      "Depth": 9,
+      "Keys": 538
+    }
+  ]
+}

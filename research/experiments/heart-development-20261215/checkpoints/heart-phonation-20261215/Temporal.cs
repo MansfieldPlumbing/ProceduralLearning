@@ -1,0 +1,7 @@
+using System;
+public static class TemporalNasal {
+ public static float[] Acquire(float[] a,float[] b,int start,int count){int m=a.Length/512;if(a.Length!=b.Length||a.Length!=m*512||start<4||start+count+4>m||count<2||count%2!=0||start%2!=0)throw new ArgumentException("extent");float[] v=new float[5120];for(int c=0;c<512;c++){for(int j=0;j<4;j++){int p=start-4+j,q=start+count+j;v[j*512+c]=b[c*m+p]-a[c*m+p];v[(6+j)*512+c]=b[c*m+q]-a[c*m+q];}for(int k=0;k<2;k++){double s=0;for(int j=k;j<count;j+=2)s+=b[c*m+start+j]-a[c*m+start+j];v[(4+k)*512+c]=(float)(s/(count/2));}}return v;}
+ public static float[] Mean(float[][] a){if(a.Length==0)throw new ArgumentException("empty");float[] v=new float[5120];for(int k=0;k<v.Length;k++){double s=0;foreach(var b in a)s+=b[k];v[k]=(float)(s/a.Length);}return v;}
+ public static float[] Move(float[] a,float[] v,int start,int count,int mask,bool swap=false){int m=a.Length/512;float[] b=(float[])a.Clone();for(int c=0;c<512;c++){if((mask&1)!=0)for(int j=0;j<4;j++)b[c*m+start-4+j]+=v[((swap?6:0)+j)*512+c];if((mask&2)!=0)for(int j=0;j<count;j++)b[c*m+start+j]+=v[(4+j%2)*512+c];if((mask&4)!=0)for(int j=0;j<4;j++)b[c*m+start+count+j]+=v[((swap?0:6)+j)*512+c];}return b;}
+ public static double Energy(float[] a,float[] b,int start,int end){int m=a.Length/512;double e=0;for(int c=0;c<512;c++)for(int t=start;t<end;t++){double d=(double)a[c*m+t]-b[c*m+t];e+=d*d;}return e;}
+}

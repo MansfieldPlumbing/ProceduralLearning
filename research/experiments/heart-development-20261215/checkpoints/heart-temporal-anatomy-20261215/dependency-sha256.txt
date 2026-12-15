@@ -1,0 +1,5 @@
+bbec406c4bf75aba9cdfde90fa7df64037c5a3af9192c2f79ed92df8ff2688ad  /mnt/data/stock-oracle-20261215/prior/lib/Kokoro.OfflineRender.dll
+24a2bd8614b7b62ada90d1a9705acab99d806608af918e777a9c4455e8352773  /mnt/data/stock-oracle-20261215/prior/lib/Kokoro.TextEncoder.dll
+0e42e746e5b076874cfd2bb1d79dc1be694633901b39d12c8d393b46afa6781b  /mnt/data/heart-runtime-20261215/portable/Phonemizer.dll
+8e3839f52f7c769539ec7477b893756e46e37aafedd7db13015871ee95458e9b  /mnt/data/stock-oracle-20261215/host/tools/Invoke-KokoroPrecomputedDecoder.ps1
+4334be2ce39e12e8e04ec8340e0355de8b1ebc9a9921099db794909cb932eda1  /mnt/data/stock-oracle-20261215/host/tools/Kokoro.TextEncoder.psm1

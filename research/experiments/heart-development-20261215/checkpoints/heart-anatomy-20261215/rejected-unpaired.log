@@ -1,0 +1,6 @@
+[31;1mParentContainsErrorRecordException: [0m/mnt/data/heart-anatomy-20261215/Acquire-NasalCoupling.ps1:15
+[36;1mLine |[0m
+[36;1m[36;1m  15 | [0m … 0;$i -lt 3;$i++){[36;1m$nasalDirs[$i]=$nasalObs.Direction($i,$true)[0m;$nasalS …
+[36;1m     | [31;1m                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+[36;1m[31;1m[31;1m[36;1m     | [31;1mException calling "Direction" with "2" argument(s): "missing bearing"[0m
+[36;1m[31;1m[31;1m[36;1m[31;1m[0m
