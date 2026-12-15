@@ -1,0 +1,15 @@
+# Decoder geometry and token-rate projection
+2026-12-15. Continuation of [recurrent priming and convergence](../recurrent-priming-and-convergence-20261215/README.md). Research observations, not production changes or autonomous Student competency.
+
+[Evidence, scripts, per-case results and manifest](https://drive.google.com/open?id=1-SLFrguQBhR5KbNeQUNybNF9WDPkbdkT), ZIP SHA256 216cfd68536a9436358618e708e40eca2cff3fa2d99cda7764460c603bb36637. Restores alongside the phonemic-contrast lab. Original model and renderer pins in archive. Actual compiled PowerShell convolution replay; Python only for analysis and weights-only inventory.
+
+## Findings
+Original checkpoint contains 81,763,410 stored tensor scalars: acoustic decoder excluding generator 33,608,680; generator 19,667,510; predictor 16,194,612; ALBERT 6,292,480; text encoder 5,606,400; BERT projection 393,728. Counts include weight-normalization parameters, not packed DSP bytes or runtime operations. Decoder runs 40 Hz aligned text plus pitch/energy, then twofold upsampling to 512 channels at 80 Hz. Directly realizing this boundary would bypass most original neural weights, but is not demonstrated.
+
+Exact restructuring: 15 distinct utterances, 498 token columns expand to 1335 aligned frames. Move existing pointwise 512-to-64 ASR residual projection before duration expansion. Actual compiled convolution matches all 90,112 output scalars bit-for-bit over 16 cases including repeat; 62.7% fewer pointwise evaluations on distinct cases. Small operation, no overall speedup claim. This is authored identification of a commuting operation and verified restructuring, not acquired autonomous procedure.
+
+Acoustic feature geometry: discovery A/B, evaluation C/D/E. Odd-frame interpolation from adjacent true even frames gives roughly 62.5% mean relative L2 error; hold roughly 66.5%. Centered rank-32 projection fitted on discovery reconstructs held-out raw features with 38.526% error, pair means 29.982%, pair differences 47.608%. Coefficients derived from true held-out features, so these are oracle reconstruction diagnostics only, not predictors. Preserve failures; do not assume smooth interpolation or a universal low-rank basis.
+
+14 warm distinct CPU runs from earlier captures: median wall 3611.93 ms; phonemizer .233; ALBERT 781.10; remaining frontend stage records 493.50; text encoder 365.29; profiled decoder ops 84.04; profiled generator ops 1324.40 ms. Separate medians and incomplete operation accounting; not additive wall-time breakdown or phone benchmark. Weight count not a latency proxy.
+
+Next investigate duration-normalized generator trajectories, articulation transitions and voicing/control relations on held-out text, retaining the existing generator as instrument. Require rendered audio and actual fresh-text capability, not teacher-derived coefficient replay. Preserve existing typed faculties and security holds. No production modifications, no neural-free frontend, no new phone measurements.
